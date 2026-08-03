@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
@@ -48,6 +49,14 @@ class AuthViewModel @Inject constructor(
     private val aC2DMTask: AC2DMTask,
     private val tokenProvider: GoogleAccountTokenProvider
 ) : ViewModel() {
+
+    /**
+     * Google accounts already present on-device (via microG), so the splash screen can offer
+     * them in our own themed sheet instead of the system's un-styleable account chooser.
+     */
+    suspend fun systemGoogleAccountEmails(): List<String> = withContext(Dispatchers.IO) {
+        tokenProvider.systemGoogleAccountEmails()
+    }
 
     private val _authState: MutableStateFlow<AuthState> = MutableStateFlow(AuthState.Init)
     val authState = _authState.asStateFlow()
