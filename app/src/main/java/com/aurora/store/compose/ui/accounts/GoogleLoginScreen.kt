@@ -38,6 +38,7 @@ import com.aurora.store.data.model.AuthState
 import com.aurora.store.util.AC2DMUtil
 import com.aurora.store.util.Preferences
 import com.aurora.store.viewmodel.auth.AuthViewModel
+import com.aurora.store.mise.MiseFlash
 
 private const val EMBEDDED_SETUP_URL = "https://accounts.google.com/EmbeddedSetup"
 private const val AUTH_TOKEN = "oauth_token"
@@ -79,11 +80,11 @@ fun GoogleLoginScreen(
                         )
                     }
                 } else {
-                    Toast.makeText(
+                    MiseFlash.show(
                         context,
                         event.error ?: resources.getString(R.string.toast_aas_token_failed),
                         Toast.LENGTH_LONG
-                    ).show()
+                    )
                     onNavigateTo(if (addAccount) Destination.Accounts else Destination.Splash())
                 }
             }
@@ -95,7 +96,7 @@ fun GoogleLoginScreen(
     if (addAccount) {
         LaunchedEffect(Unit) {
             viewModel.accountAdded.collect { error ->
-                if (error != null) Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                if (error != null) MiseFlash.show(context, error, Toast.LENGTH_LONG)
                 onNavigateTo(Destination.Accounts)
             }
         }
