@@ -323,10 +323,8 @@ fun SplashScreen(
             onSelect = { email ->
                 showAccountSheet = false
                 googleLoading = true
-                requestAuthTokenForGoogle(
-                    viewModel = viewModel,
-                    context = context,
-                    accountName = email,
+                viewModel.buildMicroGAuthData(
+                    email = email,
                     oldToken = null,
                     activity = activity,
                     onError = { googleLoading = false }
@@ -353,3 +351,4 @@ private fun statusText(authState: AuthState): String = when (authState) {
     is AuthState.PendingAccountManager -> stringResource(R.string.requesting_new_session)
     is AuthState.Failed -> authState.status
 }
+
