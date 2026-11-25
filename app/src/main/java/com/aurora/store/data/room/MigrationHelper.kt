@@ -75,6 +75,9 @@ object MigrationHelper {
         override fun migrate(db: SupportSQLiteDatabase) = migrateFrom15To16(db)
     }
 
+    val MIGRATION_16_17 = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) = migrateFrom16To17(db)
+    }
     private const val TAG = "MigrationHelper"
 
     private fun migrateFrom1To2(database: SupportSQLiteDatabase) {
@@ -387,5 +390,55 @@ object MigrationHelper {
         } finally {
             database.endTransaction()
         }
+    }
+
+    /**
+     * Fork: add the tested mark to ignored_update — the newest version of a held app that was
+     * tried, so a rejected version is shown as skipped instead of being offered again.
+     *
+     * The fork shipped this as its own version 14 (builds up to 4.8.4+029) before upstream used
+     * 14, 15 and 16 for changes of its own. A database written by one of those builds says "14"
+     * but is upstream's 13 plus the tested mark: it then runs upstream's 14 → 15 and 15 → 16, and
+     * never upstream's 13 → 14. So this step adds whatever is missing on either road — the
+     * tested mark for a database that came up upstream's way, `update.downloadSize` for one
+     * that came from the fork's old 14 — and leaves alone what is already there. Held apps and
+     * their marks are kept in both cases.
+     */
+    private fun migrateFrom16To17(database: SupportSQLiteDatabase) {
+        database.beginTransaction()
+        try {
+            addColumnIfMissing(
+                database,
+                "update",
+                "downloadSize",
+                "downloadSize INTEGER NOT NULL DEFAULT 0"
+            )
+            listOf(
+                "testedVersionCode" to "testedVersionCode INTEGER",
+                "testedVersionName" to "testedVersionName TEXT",
+                "testedAt" to "testedAt INTEGER"
+            ).forEach { (name, definition) ->
+                addColumnIfMissing(database, "ignored_update", name, definition)
+            }
+            database.setTransactionSuccessful()
+        } catch (exception: Exception) {
+            Log.e(TAG, "Failed while migrating from database version 16 to 17", exception)
+        } finally {
+            database.endTransaction()
+        }
+    }
+
+    private fun addColumnIfMissing(
+        database: SupportSQLiteDatabase,
+        table: String,
+        column: String,
+        definition: String
+    ) {
+        val present = database.query("PRAGMA table_info(`$table`)").use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }
+                .any { it == column }
+        }
+        if (!present) database.execSQL("ALTER TABLE `$table` ADD COLUMN $definition")
     }
 }
