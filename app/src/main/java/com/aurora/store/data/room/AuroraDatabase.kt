@@ -38,7 +38,9 @@ import com.aurora.store.data.room.update.UpdateDao
         AppAccountBinding::class,
         AppNotification::class
     ],
-    version = 16,
+    // Fork: 17 is ours — upstream's 14, 15 and 16 arrived after the fork had already shipped a
+    // version 14 of its own (the tested mark). See MigrationHelper.MIGRATION_16_17.
+    version = 17,
     exportSchema = true
 )
 @TypeConverters(DownloadConverter::class, AccountConverter::class)
