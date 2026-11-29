@@ -195,7 +195,7 @@
     <string name="toast_manual_available">Congratulazioni, il codice di versione richiesto è disponibile; scaricamento in corso.</string>
     <string name="toast_manual_unavailable">Il codice di versione richiesto non è disponibile.</string>
     <string name="title_manual_download">Scaricamento manuale</string>
-    <string name="dialog_desc_native_split">Non è possibile installare app in bundle (divise) con l\'installatore nativo. Cambia l\'installatore e scegline uno fra quello di sessione, Root o Aurora Services.</string>
+    <string name="dialog_desc_native_split">Non è possibile installare app in bundle (divise) con l\'installatore nativo. Cambia l\'installatore e scegline uno fra quello di sessione, Root o 白い熊 店 Services.</string>
     <string name="toast_aas_token_failed">Impossibile generare un token AAS</string>
     <string name="toast_rated_failed">Impossibile inviare la valutazione</string>
     <string name="toast_rated_success">Valutato, potrebbe volerci del tempo per mostrarlo</string>
@@ -594,8 +594,8 @@
     <string name="installer_status_aborted">Installazione annullata</string>
     <string name="pref_updates_warn_permissions">Segnala le nuove autorizzazioni negli aggiornamenti delle app</string>
     <string name="pref_updates_warn_permissions_desc">Mostra un avviso prima di aggiornare quando la nuova versione richiede autorizzazioni che non erano nella versione installata</string>
-    <string name="pref_self_update_desc">Proponi nuove versioni di Aurora Store nella scheda Aggiornamenti.</string>
-    <string name="pref_source_filters_desc_all">Salta ogni applicazione non installata da Aurora Store</string>
+    <string name="pref_self_update_desc">Proponi nuove versioni di 白い熊 店 nella scheda Aggiornamenti.</string>
+    <string name="pref_source_filters_desc_all">Salta ogni applicazione non installata da 白い熊 店</string>
     <string name="pref_source_filters_desc_count">%1$d installatore(i) escluso(i)</string>
     <string name="source_filters_all">Filtra tutti gli altri installatori</string>
     <string name="source_filters_installers_header">Installatori specifici</string>
@@ -621,7 +621,7 @@
     <string name="details_play_listing">Su Google Play</string>
     <string name="action_continue">Continua</string>
     <string name="app_links_owned_title">I collegamenti verso video si aprono in %1$s</string>
-    <string name="app_links_owned_desc">Android non consente ad Aurora Store di gestire i collegamenti verificati da %1$s. Disattiva prima l\'opzione «Apri i collegamenti supportati» per quell\'app, quindi concedi questa autorizzazione ad Aurora Store.</string>
+    <string name="app_links_owned_desc">Android non consente ad 白い熊 店 di gestire i collegamenti verificati da %1$s. Disattiva prima l\'opzione «Apri i collegamenti supportati» per quell\'app, quindi concedi questa autorizzazione ad 白い熊 店.</string>
     <string name="app_links_owned_open">Apri le impostazioni</string>
     <string name="review_developer_reply">Risposta dello sviluppatore</string>
     <string name="permission_group_system">Sistema Android</string>

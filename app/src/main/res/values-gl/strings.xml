@@ -294,7 +294,7 @@
     <string name="pref_updates_auto_notify">Comprobar e notificar sobre actualizacións dispoñibles</string>
     <string name="pref_updates_auto_install">Comprobar e instalar actualizacións dispoñibles automáticamente</string>
     <string name="pref_updates_check_frequency">Frecuencia das actualizacións automáticas</string>
-    <string name="pref_updates_check_frequency_desc">Con que frecuencia Aurora busca actualizacións de aplicacións.</string>
+    <string name="pref_updates_check_frequency_desc">Con que frecuencia 白い熊 店 busca actualizacións de aplicacións.</string>
     <string name="failed_to_generate_session">Non se puido xerar a sesión</string>
     <string name="verifying_new_session">Verificando a nova sesión</string>
     <string name="check_connectivity">Comprobar a conexión</string>

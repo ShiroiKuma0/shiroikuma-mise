@@ -368,7 +368,7 @@
     </plurals>
     <string name="title_languages">Languages</string>
     <string name="language_selected">Your languages</string>
-    <string name="language_primary">Primary · app and Google Play language</string>
+    <string name="language_primary">Primary · Google Play language</string>
     <string name="language_secondary">Extra language files</string>
     <string name="language_add">Add a language</string>
     <string name="language_remove">Remove language</string>
@@ -378,7 +378,7 @@
     <string name="details_top_chart">%1$s in %2$s</string>
     <string name="action_continue">Continue</string>
     <string name="app_links_owned_title">Play links open in %1$s</string>
-    <string name="app_links_owned_desc">Android won\'t let Aurora Store take over links %1$s has verified. Turn off \"Open supported links\" for it first, then grant this to Aurora Store.</string>
+    <string name="app_links_owned_desc">Android won\'t let 白い熊 店 take over links %1$s has verified. Turn off \"Open supported links\" for it first, then grant this to 白い熊 店.</string>
     <string name="app_links_owned_open">Open settings</string>
     <string name="review_developer_reply">Response from the developer</string>
     <string name="permission_group_system">Android system</string>

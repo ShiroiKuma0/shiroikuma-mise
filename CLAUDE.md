@@ -133,7 +133,7 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
   `iconColumn = false`. All seven menu files are switched over — switch upstream's new ones too.
 - **A new colour role is one line in `MiseUiState.ColorSlot`** (key + default) and one `ColorRow`
   on the UI page; only the first nine roles have properties of their own in `MiseUiConfig`.
-- **Held apps carry a "tested" mark** (`ignored_update.testedVersionCode/Name/At`, Room v14). It
+- **Held apps carry a "tested" mark** (`ignored_update.testedVersionCode/Name/At`, Room v17 — the fork's own step after upstream's 14–16; `MIGRATION_16_17` also heals a database from the fork's old v14, so **the next fork schema change is 18 or whatever follows upstream's latest, never a number upstream may take**). It
   is set when a held app is installed (`UpdateHelper.markTested`, and it only ever rises, so
   restoring the old version from a backup keeps the newer version marked) or by the row's "Skip".
   The Updates screen derives the row state from it: offered version == tested → *skipped*;
@@ -151,7 +151,11 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
   `attachBaseContext` override**. `Locale.getDefault()` is left alone on purpose: sign-in and Play
   requests read it. The picker lists Japanese, English and the languages at four fifths or more
   of upstream's strings — the hand-written `res/xml/locales_config.xml`, read by the picker and
-  by the system alike (`generateLocaleConfig` is off for that); re-measure after a sync.
+  by the system alike (`generateLocaleConfig` is off for that); re-measure after a sync. One entry
+  per language (`pt`, not `pt-BR`); a new entry also needs its country in `MiseLanguage.COUNTRY` /
+  `FLAGS` and its flag from `design/sk_flags.py`. Upstream's own Settings → Languages screen
+  governs only the Play language and extra language splits — its `applyAppLanguage()` is a
+  no-op here, keep it so on a sync.
 - **Every row of the UI page takes an icon** (`RowIcon`, 1.25 × the label, floor 18 dp) and
   switches there are `MiseSwitch`, never Material's `Switch`.
 - **The fork's own screens take their text from `mise_strings.xml`** (`values/` and `values-ja/`),

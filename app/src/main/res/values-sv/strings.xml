@@ -627,7 +627,7 @@
     <string name="details_top_chart">%1$s i %2$s</string>
     <string name="action_continue">Fortsätt</string>
     <string name="app_links_owned_title">Play länkar öppnas i %1$s</string>
-    <string name="app_links_owned_desc">Android tillåter inte att Aurora Store tar över länkar som %1$s har verifierat. Inaktivera ”Öppna stödda länkar” för den appen först, och ge sedan denna behörighet till Aurora Store.</string>
+    <string name="app_links_owned_desc">Android tillåter inte att 白い熊 店 tar över länkar som %1$s har verifierat. Inaktivera ”Öppna stödda länkar” för den appen först, och ge sedan denna behörighet till 白い熊 店.</string>
     <string name="app_links_owned_open">Öppna inställningar</string>
     <string name="review_developer_reply">Svar från utvecklaren</string>
     <string name="permission_group_system">Android system</string>

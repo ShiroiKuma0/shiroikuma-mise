@@ -627,7 +627,7 @@
     <string name="details_top_chart">%1$s in %2$s</string>
     <string name="action_continue">Weiter</string>
     <string name="app_links_owned_title">Play-Links in %1$s öffnen</string>
-    <string name="app_links_owned_desc">Android lässt nicht zu, dass der Aurora Store die von %1$s verifizierten Links übernimmt. Deaktiviere zunächst „Unterstützte Links zu öffnen“ dafür und erteile dann dem Aurora Store die entsprechende Berechtigung.</string>
+    <string name="app_links_owned_desc">Android lässt nicht zu, dass der 白い熊 店 die von %1$s verifizierten Links übernimmt. Deaktiviere zunächst „Unterstützte Links zu öffnen“ dafür und erteile dann dem 白い熊 店 die entsprechende Berechtigung.</string>
     <string name="app_links_owned_open">Einstellungen öffnen</string>
     <string name="review_developer_reply">Rückmeldung vom Entwickler</string>
     <string name="permission_group_system">Android-System</string>

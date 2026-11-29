@@ -620,7 +620,7 @@
     <string name="details_top_chart">%1$s 於 %2$s</string>
     <string name="action_continue">繼續</string>
     <string name="app_links_owned_title">Play 連結在 %1$s 中開啟</string>
-    <string name="app_links_owned_desc">Android 不會讓 Aurora Store 接管 %1$s 已驗證的連結。請先為其關閉「開啟支援的連結」，然後再授予 Aurora Store。</string>
+    <string name="app_links_owned_desc">Android 不會讓 白い熊 店 接管 %1$s 已驗證的連結。請先為其關閉「開啟支援的連結」，然後再授予 白い熊 店。</string>
     <string name="app_links_owned_open">開啟設定</string>
     <string name="review_developer_reply">開發者的回應</string>
     <string name="permission_group_system">Android 系統</string>

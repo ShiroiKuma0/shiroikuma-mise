@@ -634,7 +634,7 @@
     <string name="details_top_chart">%1$s dans %2$s</string>
     <string name="action_continue">Poursuivre</string>
     <string name="app_links_owned_title">Les liens vers les vidéos s’ouvrent dans %1$s</string>
-    <string name="app_links_owned_desc">Android ne permet pas à Aurora Store de prendre en charge les liens que %1$s a vérifiés. Désactivez d\'abord l\'option « Ouvrir les liens pris en charge » pour cette application, puis accordez cette autorisation à Aurora Store.</string>
+    <string name="app_links_owned_desc">Android ne permet pas à 白い熊 店 de prendre en charge les liens que %1$s a vérifiés. Désactivez d\'abord l\'option « Ouvrir les liens pris en charge » pour cette application, puis accordez cette autorisation à 白い熊 店.</string>
     <string name="app_links_owned_open">Ouvrir les paramètres</string>
     <string name="review_developer_reply">Réponse du développeur</string>
     <string name="permission_group_system">Système Android</string>

@@ -641,7 +641,7 @@
     <string name="details_top_chart">%1$s из %2$s</string>
     <string name="action_continue">Продолжить</string>
     <string name="app_links_owned_title">Ссылки на Play открываются в %1$s</string>
-    <string name="app_links_owned_desc">Android не позволяет приложению Aurora Store открывать ссылки, авторизованные %1$s. Сначала отключите для него функцию Открывать поддерживаемые ссылки, а затем предоставьте это право приложению Aurora Store.</string>
+    <string name="app_links_owned_desc">Android не позволяет приложению 白い熊 店 открывать ссылки, авторизованные %1$s. Сначала отключите для него функцию Открывать поддерживаемые ссылки, а затем предоставьте это право приложению 白い熊 店.</string>
     <string name="app_links_owned_open">Открыть настройки</string>
     <string name="review_developer_reply">Ответ разработчика</string>
     <string name="permission_group_system">Система Android</string>

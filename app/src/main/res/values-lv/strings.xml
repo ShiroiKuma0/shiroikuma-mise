@@ -548,7 +548,7 @@
     <string name="exodus_history_subtitle">%1$s • %2$d izsekotāji</string>
     <string name="installer_provider">%1$s, ko pasniedz %2$s</string>
     <string name="app_lock_prompt_subtitle">Jāievada tālruņa ekrāna atslēgšanas zīmējums, PIN, parole vai pirkstu nospiedums</string>
-    <string name="confirm_deeplink_summary">Vaicāt pirms lietotņu saraksta atvēršanas no saites, tādējādi neļaujot reklāmām atvērt Aurora Store bez piekrišanas.</string>
+    <string name="confirm_deeplink_summary">Vaicāt pirms lietotņu saraksta atvēršanas no saites, tādējādi neļaujot reklāmām atvērt 白い熊 店 bez piekrišanas.</string>
     <string name="installer_status_aborted">Uzstādīšana atcelta</string>
     <string name="pref_updates_warn_trackers">Brīdināt par jauniem izsekotājiem lietotņu atjauninājumos</string>
     <string name="pref_updates_warn_trackers_desc">Pirms atjaunināšana rādīt brīdinājumus, kad jaunajā versijā ir pievienoti izsekotāji, kuru nav uzstādītajā versijā</string>
@@ -573,7 +573,7 @@
     <string name="pref_notification_progress_desc">Lietotņu lejupielādes un atjaunināšanas laikā rādīt izvērstu virzību. Kad izslēgts, viens klusais paziņojums nodrošina lejupielāžu darbošanos fonā.</string>
     <string name="pref_notification_categories_desc">Pielāgo skaņu un svarīgumu katra veida paziņojumam</string>
     <string name="pref_notification_disabled">Paziņojumi ir izslēgti</string>
-    <string name="pref_notification_disabled_desc">Jāpiesit, lai Aurora Store iespējotu paziņojumus</string>
+    <string name="pref_notification_disabled_desc">Jāpiesit, lai 白い熊 店 iespējotu paziņojumus</string>
     <string name="permission_new">Jauna</string>
     <plurals name="installed_selected">
         <item quantity="zero">%1$d atlasītas</item>
@@ -592,7 +592,7 @@
     <string name="details_top_chart">%1$s. %2$s</string>
     <string name="action_continue">Turpināt</string>
     <string name="app_links_owned_title">Play saites atvērt %1$s</string>
-    <string name="app_links_owned_desc">Android neļauj Aurora Store pārņemt saites, kuras apliecināja %1$s. Vispirms jāizslēdz “Atvērt atbalstītās saites”, tad tas jānodrošina tas Aurora Store.</string>
+    <string name="app_links_owned_desc">Android neļauj 白い熊 店 pārņemt saites, kuras apliecināja %1$s. Vispirms jāizslēdz “Atvērt atbalstītās saites”, tad tas jānodrošina tas 白い熊 店.</string>
     <string name="app_links_owned_open">Atvērt iestatījumus</string>
     <string name="review_developer_reply">Atbilde no izstrādātāja</string>
     <string name="permission_group_system">Android sistēma</string>
@@ -604,10 +604,10 @@
     <string name="toast_spoof_import_invalid">Nederīga ierīces konfigurācija, trūkstoši vai izkropļoti lauki</string>
     <string name="toast_spoof_device_invalid">Ieslēgtā ierīces atdarināšana ir nederīga, atjaunots noklusējums</string>
     <string name="updates_self_header">Pašatjaunināšanās</string>
-    <string name="updates_self_desc">Ir pieejams jaunāks Aurora Store būvējums</string>
+    <string name="updates_self_desc">Ir pieejams jaunāks 白い熊 店 būvējums</string>
     <string name="updates_incompatible_desc">Šos sistēmas lietotnes atjauninājumus šajā operētājsistēmā nevar uzstādīt</string>
     <string name="updates_approval_header">Atjauninājumi, kuriem ir nepieciešama apstiprināšana</string>
-    <string name="updates_approval_desc">Šīs lietotnes neuzstādīja Aurora. To atjaunināšana rāda uzvedni lietotņu atjaunināšanas īpašumtiesību pārņemšanai.</string>
+    <string name="updates_approval_desc">Šīs lietotnes neuzstādīja 白い熊 店. To atjaunināšana rāda uzvedni lietotņu atjaunināšanas īpašumtiesību pārņemšanai.</string>
     <string name="updates_app_details">Informācija</string>
     <string name="updates_ignored_header">Netiek ņemti vērā</string>
     <string name="updates_ignored_desc">Šie atjauninājumi ir paslēpti līdz to neņemšanas vērā atcelšanai</string>

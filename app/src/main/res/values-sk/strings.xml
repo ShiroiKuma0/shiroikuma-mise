@@ -191,7 +191,7 @@
     <string name="pref_updates_auto_notify">Skontrolovať dostupné aktualizácie a informovať o nich</string>
     <string name="notification_updates_available_desc_4"><xliff:g id="aplikácia_jedna_názov">%1$s</xliff:g>, <xliff:g id="aplikácia_dva_názov">%2$s</xliff:g>, <xliff:g id="aplikácia_tri_názov">%3$s</xliff:g> a <xliff:g id="počet_aplikácií">%4$d</xliff:g> viac</string>
     <string name="pref_updates_auto_off">Neaktualizovať aplikácie automaticky</string>
-    <string name="pref_updates_check_frequency_desc">Ako často Aurora kontroluje, či sú k dispozícii aktualizácie aplikácií.</string>
+    <string name="pref_updates_check_frequency_desc">Ako často 白い熊 店 kontroluje, či sú k dispozícii aktualizácie aplikácií.</string>
     <string name="login_rate_limited">Ups, váš účet je obmedzený</string>
     <string name="failed_to_generate_session">Nepodarilo sa vygenerovať reláciu</string>
     <string name="verifying_new_session">Overuje sa nová relácia</string>
@@ -625,7 +625,7 @@
     <string name="details_top_chart">%1$s v %2$s</string>
     <string name="action_continue">Pokračovať</string>
     <string name="app_links_owned_title">Odkazy na hry sa otvárajú v %1$s</string>
-    <string name="app_links_owned_desc">Systém Android neumožňuje aplikácii Aurora Store otvárať odkazy, ktoré overil %1$s. Najprv v nej vypnite funkciu „Otvoriť podporované odkazy“ a potom túto funkciu povolte pre aplikáciu Aurora Store.</string>
+    <string name="app_links_owned_desc">Systém Android neumožňuje aplikácii 白い熊 店 otvárať odkazy, ktoré overil %1$s. Najprv v nej vypnite funkciu „Otvoriť podporované odkazy“ a potom túto funkciu povolte pre aplikáciu 白い熊 店.</string>
     <string name="app_links_owned_open">Otvoriť nastavenia</string>
     <string name="review_developer_reply">Odpoveď od vývojára</string>
     <string name="permission_group_system">Systém Android</string>

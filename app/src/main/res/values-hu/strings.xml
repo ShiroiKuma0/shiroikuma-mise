@@ -627,7 +627,7 @@
     <string name="details_top_chart">%1$s – %2$s kategóriában</string>
     <string name="action_continue">Folytatás</string>
     <string name="app_links_owned_title">A Play-hivatkozások megnyitása itt: %1$s</string>
-    <string name="app_links_owned_desc">Az Android nem engedélyezi, hogy az Aurora Store átvegye a(z) %1$s által ellenőrzött hivatkozások kezelését. Először kapcsolja ki a „Támogatott hivatkozások megnyitása” beállítást, majd engedélyezze ezt az Aurora Store számára.</string>
+    <string name="app_links_owned_desc">Az Android nem engedélyezi, hogy az 白い熊 店 átvegye a(z) %1$s által ellenőrzött hivatkozások kezelését. Először kapcsolja ki a „Támogatott hivatkozások megnyitása” beállítást, majd engedélyezze ezt az 白い熊 店 számára.</string>
     <string name="app_links_owned_open">Beállítások megnyitása</string>
     <string name="review_developer_reply">Válasz a fejlesztőtől</string>
     <string name="permission_group_system">Android-rendszer</string>

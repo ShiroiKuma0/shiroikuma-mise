@@ -634,7 +634,7 @@
     <string name="details_top_chart">%1$s în %2$s</string>
     <string name="action_continue">Continuă</string>
     <string name="app_links_owned_title">Linkurile Play se deschid în %1$s</string>
-    <string name="app_links_owned_desc">Android nu permite aplicației Aurora Store să preia linkurile verificate de %1$s. Dezactivează mai întâi opțiunea „Deschide linkurile acceptate” pentru aceasta, apoi acordă această permisiune aplicației Aurora Store.</string>
+    <string name="app_links_owned_desc">Android nu permite aplicației 白い熊 店 să preia linkurile verificate de %1$s. Dezactivează mai întâi opțiunea „Deschide linkurile acceptate” pentru aceasta, apoi acordă această permisiune aplicației 白い熊 店.</string>
     <string name="app_links_owned_open">Deschide setările</string>
     <string name="review_developer_reply">Răspunsul dezvoltatorului</string>
     <string name="permission_group_system">Sistemul Android</string>

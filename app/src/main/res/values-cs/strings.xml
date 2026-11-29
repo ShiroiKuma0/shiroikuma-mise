@@ -641,7 +641,7 @@
     <string name="details_top_chart">%1$s v %2$s</string>
     <string name="action_continue">Pokračovat</string>
     <string name="app_links_owned_title">Odkazy Play se otevřou v aplikaci %1$s</string>
-    <string name="app_links_owned_desc">Android neumožňuje aplikaci Aurora Store převzít odkazy, které má aplikace %1$s ověřené. Nejprve vypněte „Otevírat podporované odkazy“ a poté tuto možnost udělte aplikaci Aurora Store.</string>
+    <string name="app_links_owned_desc">Android neumožňuje aplikaci 白い熊 店 převzít odkazy, které má aplikace %1$s ověřené. Nejprve vypněte „Otevírat podporované odkazy“ a poté tuto možnost udělte aplikaci 白い熊 店.</string>
     <string name="app_links_owned_open">Otevřít nastavení</string>
     <string name="review_developer_reply">Odpověď od vývojáře</string>
     <string name="permission_group_system">Systém Android</string>

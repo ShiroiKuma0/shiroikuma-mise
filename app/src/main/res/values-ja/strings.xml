@@ -623,4 +623,45 @@
     <string name="installed_filter_all">すべて</string>
     <string name="installed_updated_at"><xliff:g id="when">%1$s</xliff:g> に更新</string>
     <string name="action_check">確認</string>
+    <string name="action_unfavourite">お気に入りから外す</string>
+    <string name="download_version_unavailable">バージョン %1$d はこの端末では入手できません</string>
+    <string name="download_signing_key_rotated">このアプリを更新するには Google アカウントでログインしてください。署名鍵が変更されており、匿名でのダウンロードでは対応できません</string>
+    <string name="installer_status_aborted">インストールを中止しました</string>
+    <string name="pref_updates_warn_permissions">更新に新しい権限があれば警告する</string>
+    <string name="pref_updates_warn_permissions_desc">インストール済みのバージョンになかった権限を新しいバージョンが求める場合、更新の前に警告を表示します</string>
+    <string name="permission_warning_title">新しい権限が求められています</string>
+    <string name="permission_warning_desc">この更新は、インストール済みのバージョンにない権限を求めています:</string>
+    <plurals name="updates_skipped_new_permissions">
+        <item quantity="other">新しい権限を求める %1$d 件の更新を見送りました</item>
+    </plurals>
+    <string name="permission_new">新規</string>
+    <plurals name="installed_selected">
+        <item quantity="other">%1$d 件を選択中</item>
+    </plurals>
+    <string name="title_languages">言語</string>
+    <string name="language_selected">使用する言語</string>
+    <string name="language_primary">第一言語 · Google Play の言語</string>
+    <string name="language_secondary">追加の言語ファイル</string>
+    <string name="language_add">言語を追加</string>
+    <string name="language_remove">言語を削除</string>
+    <string name="language_search_hint">言語または地域を検索</string>
+    <string name="language_no_results">一致する言語や地域が見つかりません</string>
+    <string name="details_play_listing">Google Play での掲載</string>
+    <string name="details_top_chart">%2$s の %1$s</string>
+    <string name="action_continue">続ける</string>
+    <string name="app_links_owned_title">Play のリンクは %1$s で開かれます</string>
+    <string name="app_links_owned_desc">%1$s が確認済みのリンクを白い熊 店が引き継ぐことは、Android によって認められていません。先に %1$s の「対応リンクを開く」をオフにしてから、白い熊 店に許可してください。</string>
+    <string name="app_links_owned_open">設定を開く</string>
+    <string name="review_developer_reply">開発者からの返信</string>
+    <string name="permission_group_system">Android システム</string>
+    <string name="permission_group_google">Google</string>
+    <string name="permission_group_other">その他</string>
+    <string name="toast_beta_failed">ベータ版への参加状況を更新できませんでした</string>
+    <string name="toast_beta_left">ベータ版プログラムから退出しました</string>
+    <string name="google_login_timeout">Google から時間内に応答がありませんでした。もう一度ログインしてください。</string>
+    <string name="toast_spoof_import_invalid">デバイス構成が無効です。項目が足りないか、形式が正しくありません</string>
+    <string name="toast_spoof_device_invalid">使用中のデバイス偽装が無効なため、既定に戻しました</string>
+    <string name="session_rejected">Google Play がこのセッションを拒否し続けています。VPN を使っている場合は別のサーバーに切り替えてから、もう一度ログインしてください。</string>
+    <string name="pref_ui_appearance">外観</string>
+    <string name="authentication_required_update_check">更新の確認には、ログイン済みの Google Play アカウントが必要です。匿名セッションでは、まだ一括で確認できません。</string>
 </resources>

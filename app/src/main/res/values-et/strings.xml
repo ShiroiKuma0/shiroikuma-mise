@@ -651,7 +651,7 @@
     <string name="pref_ui_appearance">Välimus</string>
     <string name="language_primary">Primaarne · rakenduse ja Google Play keel</string>
     <string name="toast_spoof_device_invalid">Seadme aktiivne hämamine on vigane, kasutan vaikimisi väärtust</string>
-    <string name="app_links_owned_desc">Android ei luba Aurora rakendustepoel üle võtta, mida %1$s on kinnitanud. Esmalt lülita välja „Ava toetatud lingid“ ja siis anna need õigused Aurora rakendustepoele.</string>
+    <string name="app_links_owned_desc">Android ei luba 白い熊 店 üle võtta, mida %1$s on kinnitanud. Esmalt lülita välja „Ava toetatud lingid“ ja siis anna need õigused 白い熊 店.</string>
     <string name="session_rejected">Google Play jätkuvalt keeldub selle sessiooni tunnistamisest. Kui sa kasutad VPN-i, siis vaheta seal serverit ja siis logi uuesti sisse.</string>
     <string name="authentication_required_update_check">Uuenduste kontrollimine eeldab sisselogitud Google Play konto kasutamist - anonüümsed sessioonid veel ei saa kontrollimisel masstöötlust kasutada.</string>
 </resources>

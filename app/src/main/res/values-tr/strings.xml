@@ -621,7 +621,7 @@
     <string name="details_play_listing">Google Play\'de</string>
     <string name="action_continue">Devam et</string>
     <string name="app_links_owned_title">Play bağlantıları %1$s içinde açılacak</string>
-    <string name="app_links_owned_desc">Android, Aurora Store\'un %1$s tarafından doğrulanmış bağlantıları devralmasına izin vermiyor. Öncelikle \"Desteklenen bağlantıları aç\" seçeneğini kapatın, ardından Aurora Store\'a bu izni verin.</string>
+    <string name="app_links_owned_desc">Android, 白い熊 店\'un %1$s tarafından doğrulanmış bağlantıları devralmasına izin vermiyor. Öncelikle \"Desteklenen bağlantıları aç\" seçeneğini kapatın, ardından 白い熊 店\'a bu izni verin.</string>
     <string name="app_links_owned_open">Ayarları aç</string>
     <string name="review_developer_reply">Geliştiriciden yanıt</string>
     <string name="permission_group_system">Android sistemi</string>

@@ -620,7 +620,7 @@
     <string name="details_top_chart">%1$s di %2$s</string>
     <string name="action_continue">Lanjutkan</string>
     <string name="app_links_owned_title">Tautan Play dibuka di %1$s</string>
-    <string name="app_links_owned_desc">Android tidak mengizinkan Aurora Store mengambil alih tautan yang telah diverifikasi oleh %1$s. Nonaktifkan \"Buka tautan yang didukung\" untuk aplikasi tersebut terlebih dahulu, lalu berikan izin ini kepada Aurora Store.</string>
+    <string name="app_links_owned_desc">Android tidak mengizinkan 白い熊 店 mengambil alih tautan yang telah diverifikasi oleh %1$s. Nonaktifkan \"Buka tautan yang didukung\" untuk aplikasi tersebut terlebih dahulu, lalu berikan izin ini kepada 白い熊 店.</string>
     <string name="app_links_owned_open">Buka pengaturan</string>
     <string name="review_developer_reply">Tanggapan pengembang</string>
     <string name="permission_group_system">Sistem Android</string>

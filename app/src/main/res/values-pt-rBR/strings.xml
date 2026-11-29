@@ -634,7 +634,7 @@
     <string name="details_top_chart">%1$s de %2$s</string>
     <string name="action_continue">Continuar</string>
     <string name="app_links_owned_title">Links do Play abrem em %1$s</string>
-    <string name="app_links_owned_desc">O Android não permite que a Aurora Store lide com links verificados por %1$s. Desative “Abrir links suportados” para ele antes e então permita a Aurora Store.</string>
+    <string name="app_links_owned_desc">O Android não permite que a 白い熊 店 lide com links verificados por %1$s. Desative “Abrir links suportados” para ele antes e então permita a 白い熊 店.</string>
     <string name="app_links_owned_open">Abrir configurações</string>
     <string name="review_developer_reply">Resposta do desenvolvedor</string>
     <string name="permission_group_system">Sistema Android</string>

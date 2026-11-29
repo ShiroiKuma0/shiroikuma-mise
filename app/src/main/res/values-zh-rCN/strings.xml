@@ -620,7 +620,7 @@
     <string name="details_top_chart">%2$s 中的 %1$s</string>
     <string name="action_continue">继续</string>
     <string name="app_links_owned_title">Play 商店链接在 %1$s 中打开</string>
-    <string name="app_links_owned_desc">Android 不会让 Aurora 商店接管 %1$s 已验证的链接。请先关闭 %1$s 的”打开支持的链接“设置，然后将此权限授予 Aurora 商店。</string>
+    <string name="app_links_owned_desc">Android 不会让 白い熊 店接管 %1$s 已验证的链接。请先关闭 %1$s 的”打开支持的链接“设置，然后将此权限授予 白い熊 店。</string>
     <string name="app_links_owned_open">打开设置</string>
     <string name="review_developer_reply">开发者的回应</string>
     <string name="permission_group_system">Android 系统</string>
