@@ -5,6 +5,8 @@
 
   Japanese and English first, then the languages in which the app is translated to four fifths
   or more of upstream's strings (measured against values/strings.xml; re-measure after a sync).
+  One entry per language, two only where the script differs (zh-CN, zh-TW). Portuguese is
+  Portugal's: `pt` stays, `pt-BR` is not offered.
   The system's per-app language screen reads this file, and so does the picker on the UI page
   (MiseLanguage.entries), so the two always offer the same list. The other translations stay in
   the package; they are only not offered.
@@ -17,12 +19,14 @@
     <locale android:name="ca" />
     <locale android:name="cs" />
     <locale android:name="de" />
+    <locale android:name="el" />
     <locale android:name="es" />
     <locale android:name="et" />
     <locale android:name="eu" />
     <locale android:name="fi" />
     <locale android:name="fil" />
     <locale android:name="fr" />
+    <locale android:name="gl" />
     <locale android:name="hu" />
     <locale android:name="id" />
     <locale android:name="it" />
@@ -33,9 +37,9 @@
     <locale android:name="nl" />
     <locale android:name="pl" />
     <locale android:name="pt" />
-    <locale android:name="pt-BR" />
     <locale android:name="ro" />
     <locale android:name="ru" />
+    <locale android:name="sc" />
     <locale android:name="sk" />
     <locale android:name="sq" />
     <locale android:name="sv" />
