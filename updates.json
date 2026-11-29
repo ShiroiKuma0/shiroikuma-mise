@@ -1,13 +1,13 @@
 {
-  "version_name": "4.8.4+2026-10-02.16-53.g3a15ff67+029",
-  "version_code": "760029",
-  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.4+2026-10-02.16-53.g3a15ff67+029/shiroikuma-mise_4.8.4+2026-10-02.16-53.g3a15ff67+029.apk",
+  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+001",
+  "version_code": "770001",
+  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+001/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+001.apk",
   "icon_url": "",
-  "sha1": "e288a7af361e8e39ce5467ee4b2b389e1dad7922",
-  "sha256": "1de1a5686afbd1aba7552fded101d91d6b9d9e0e6ae408bd308dfc286d535f86",
-  "changelog": "白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+029\n• The system's per-app language screen (Android 13 and later) offers the same 34 languages as the app's own picker\n• Everything of +028: the folding UI page with its draggable chip index, App language, section and row icons, outlined switches",
-  "size": "9334028",
-  "last_commit": "1d8adce4947d89516108ec164ddc587d640c594e",
-  "updated_on": "11月 25, 2026",
-  "timestamp": "1795633007"
+  "sha1": "5f5f617dd6d2e65288000b9c4d9a2399f7938d86",
+  "sha256": "e9ec0bea06ef52b96bbd4e375daea30bec3009c60ed4dfbedb2d4f571c55bb00",
+  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+001\n• Built on Aurora Store 4.8.5: updates as small binary patches, release date and version change per update, updates with new permissions held back, Play listing and grouped permissions on details, multi-select for installed apps\n• App language: 日本語 and English pinned on top, the other languages in a framed box, a flag on every row\n• Held apps and their tested marks are kept across the update",
+  "size": "9903000",
+  "last_commit": "42a9cdcf9eb5d9cdc7272ac303b94d7b42ffc759",
+  "updated_on": "11月 29, 2026",
+  "timestamp": "1795955260"
 }

@@ -5,6 +5,64 @@ naming the upstream release it is built on. Upstream Aurora Store's own history 
 [`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it — it is left untouched
 so every upstream sync merges cleanly.
 
+## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+001 — 2026-11-29
+
+Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — a sync from
+4.8.4 at `3a15ff67`, 158 upstream commits. The build counter restarts at `+001` because upstream's
+own version code moved from 76 to 77.
+
+### From upstream 4.8.5
+
+- **Smaller updates:** updates are downloaded as Google Play binary patches, and each update shows
+  its patch size.
+- **More facts per update:** release date, the version change and “View on Play” in the update
+  sheet.
+- **Updates that request new permissions are held back** and announced with a warning; the switch
+  is under Settings → Updates.
+- **Downloads are checked** against Play's own security metadata.
+- **App details:** the Play listing, permissions grouped by category with the new ones marked,
+  developer replies under reviews, and progress when joining or leaving a beta.
+- **Installed apps:** select several to favourite, unfavourite or uninstall.
+- **Settings → Languages:** the Google Play language and the extra language files in one list,
+  with drag to reorder and search.
+- **Installing:** silent updates on Android 17 and later, installs can be cancelled, and root
+  installs run their post-install steps.
+- **Sign-in:** no more redirect loop on repeated rejections, no endless microG spinner, and a
+  network error no longer ends the session.
+- The Play access library moves to gplayapi 4.0.0; a saved session is renewed once, by itself, on
+  the first start.
+- Tracker reports come through Aurora's own server; certificate pins and Google's root
+  certificates are refreshed.
+- Translation updates in 87 commits; AGP 9.5.3, Kotlin 2.4.21, Gradle 9.6.0.
+
+### App language — the picker in its settled form
+
+- **日本語 and English are two full-width pills on top** that never scroll; the one in force has
+  the thick frame.
+- **Under them one framed box scrolls by itself:** “System default” first, then every other
+  listed language by its own name, the current one in a thick pill.
+- **Every pill and row carries a flag** — 32 bundled images, so they look the same on every
+  phone — with the country beneath the name and the tag at the right. A language declared without
+  a country shows its main country (`cs` reads “Česko”, `cs-CZ`); a globe marks “System default”.
+- **The list is re-measured against 4.8.5 and holds 36 languages:** Greek, Galician and Sardinian
+  join. One row per language: Portuguese is Portugal's, and the Brazilian variant is no longer
+  offered — a phone already set to it keeps it until another language is picked.
+- Upstream's new Languages screen does **not** change the app's own language here: that stays
+  with “App language” on the 白い熊 店 UI page.
+
+### Fork work carried over the sync
+
+- **Held apps keep their “tested” marks.** Upstream took the database versions 14 to 16 that the
+  fork's mark had used; the mark is now version 17, and the update keeps every held app and mark.
+- The fix for the microG consent loop on a removed device account is ported onto upstream's
+  rewritten sign-in.
+- Upstream's new strings are de-branded in every language, and all 37 have their Japanese.
+- Upstream's two new permission dialogs take the house buttons and frame.
+
+### Not yet checked on the device
+
+This build was released without a report from the phone.
+
 ## 白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+029 — 2026-11-25
 
 Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — the same base as
