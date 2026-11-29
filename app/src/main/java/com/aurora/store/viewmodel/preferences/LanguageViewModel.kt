@@ -5,13 +5,9 @@
 
 package com.aurora.store.viewmodel.preferences
 
-import android.app.LocaleManager
 import android.content.Context
-import android.os.LocaleList
-import androidx.core.content.getSystemService
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.aurora.extensions.isTAndAbove
 import com.aurora.store.data.providers.SpoofProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -86,15 +82,11 @@ class LanguageViewModel @Inject constructor(
         _primaryChanged.value = updated.first() != initialPrimary
     }
 
-    // Recreates the activity, so it waits until the user leaves rather than running mid-drag
-    fun applyAppLanguage() {
-        if (!isTAndAbove) return
-        val manager = context.getSystemService<LocaleManager>() ?: return
-        val primary = _languages.value.first()
-        if (manager.applicationLocales[0] != primary) {
-            manager.applicationLocales = LocaleList(primary)
-        }
-    }
+    // Fork: the app's own language is MiseLanguage's alone ("App language" on the 白い熊 店 UI
+    // page). Upstream set the system's per-app language to the first entry here; with two
+    // writers the app would change language behind the picker's back, so this list now governs
+    // only what Google Play is asked in and which extra language files are fetched.
+    fun applyAppLanguage() = Unit
 
     override fun onCleared() {
         applyAppLanguage()
