@@ -18,7 +18,8 @@ sealed class Destination {
     data class Splash(val packageName: String? = null) : Destination()
     data class Main(val initialTab: Int) : Destination()
 
-    data class AppDetails(val packageName: String) : Destination()
+    data class AppDetails(val packageName: String, val showVersions: Boolean = false) :
+        Destination()
     data class DevProfile(val devId: String) : Destination()
     data class AppUpdate(val update: Update) : Destination()
 

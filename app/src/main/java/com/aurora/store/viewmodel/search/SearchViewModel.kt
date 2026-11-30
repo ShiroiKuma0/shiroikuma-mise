@@ -7,6 +7,7 @@
 
 package com.aurora.store.viewmodel.search
 
+import com.aurora.store.data.providers.SpoofProvider
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -45,8 +46,27 @@ import kotlinx.coroutines.launch
 class SearchViewModel @Inject constructor(
     val authProvider: AuthProvider,
     private val webPlayClient: WebPlayClient,
-    private val playClient: PlayClient
+    private val playClient: PlayClient,
+    private val spoofProvider: SpoofProvider
 ) : ViewModel() {
+
+    /** Fork: the store region as the search bar's pill shows and sets it. */
+    data class StoreRegion(val effective: String, val chosen: String, val automatic: String)
+
+    private fun readRegion() = StoreRegion(
+        effective = spoofProvider.storeRegion,
+        chosen = spoofProvider.chosenRegion,
+        automatic = spoofProvider.automaticRegion
+    )
+
+    private val _storeRegion = MutableStateFlow(readRegion())
+    val storeRegion = _storeRegion.asStateFlow()
+
+    /** Fork: [region] blank hands the region back to the language and the system. */
+    fun setStoreRegion(region: String) {
+        spoofProvider.chosenRegion = region
+        _storeRegion.value = readRegion()
+    }
 
     private val _suggestions = MutableStateFlow<List<SearchSuggestion>>(emptyList())
     val suggestions = _suggestions.asStateFlow()

@@ -6,6 +6,10 @@
 
 package com.aurora.store.compose.ui.search
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
+import com.aurora.store.compose.ui.mise.MiseRegionDialog
+import com.aurora.store.compose.ui.mise.MiseRegionPill
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
@@ -93,6 +97,7 @@ fun SearchScreen(
 ) {
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val results = viewModel.apps.collectAsLazyPagingItems()
+    val storeRegion by viewModel.storeRegion.collectAsStateWithLifecycle()
 
     val onSearchCallback = remember<(String) -> Unit> { { query -> viewModel.search(query) } }
     val onFetchSuggestionsCallback =
@@ -101,6 +106,8 @@ fun SearchScreen(
     ScreenContent(
         suggestions = suggestions,
         results = results,
+        storeRegion = storeRegion,
+        onStoreRegion = viewModel::setStoreRegion,
         onSearch = onSearchCallback,
         onFetchSuggestions = onFetchSuggestionsCallback,
         onFilter = { filter -> viewModel.filterResults(filter) },
@@ -113,6 +120,8 @@ fun SearchScreen(
 private fun ScreenContent(
     suggestions: List<SearchSuggestion> = emptyList(),
     results: LazyPagingItems<App> = emptyPagingItems(),
+    storeRegion: SearchViewModel.StoreRegion = SearchViewModel.StoreRegion("", "", ""),
+    onStoreRegion: (region: String) -> Unit = {},
     onFetchSuggestions: (String) -> Unit = {},
     onSearch: (String) -> Unit = {},
     onFilter: (filter: SearchFilter) -> Unit = {},
@@ -148,6 +157,25 @@ private fun ScreenContent(
         coroutineScope.launch { searchBarState.animateToCollapsed() }
     }
 
+    // Fork: the store region is set right here, before or after a search; a search already
+    // shown is run again, since its results belong to the region left behind.
+    var showRegionPicker by rememberSaveable { mutableStateOf(false) }
+    if (showRegionPicker) {
+        MiseRegionDialog(
+            chosen = storeRegion.chosen,
+            automatic = storeRegion.automatic,
+            onPick = { region ->
+                showRegionPicker = false
+                if (region != storeRegion.chosen) {
+                    onStoreRegion(region)
+                    val query = textFieldState.text.toString().trim()
+                    if (isSearching && query.isNotEmpty()) onSearch(query)
+                }
+            },
+            onDismiss = { showRegionPicker = false }
+        )
+    }
+
     @Composable
     fun SearchBar() {
         val inputField = @Composable {
@@ -178,13 +206,20 @@ private fun ScreenContent(
                     }
                 },
                 trailingIcon = {
-                    if (textFieldState.text.isNotBlank()) {
-                        IconButton(onClick = { textFieldState.clearText() }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_cancel),
-                                contentDescription = stringResource(R.string.action_clear)
-                            )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (textFieldState.text.isNotBlank()) {
+                            IconButton(onClick = { textFieldState.clearText() }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_cancel),
+                                    contentDescription = stringResource(R.string.action_clear)
+                                )
+                            }
                         }
+                        MiseRegionPill(
+                            region = storeRegion.effective,
+                            onClick = { showRegionPicker = true },
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
                     }
                 }
             )

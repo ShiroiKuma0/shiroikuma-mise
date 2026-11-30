@@ -12,6 +12,7 @@ import com.aurora.extensions.TAG
 import com.aurora.extensions.isHuawei
 import com.aurora.extensions.toast
 import com.aurora.extensions.withPlayRegion
+import com.aurora.extensions.withRegion
 import com.aurora.gplayapi.android.NativeDeviceProperties
 import com.aurora.gplayapi.device.DeviceProfile
 import com.aurora.gplayapi.device.DeviceRegistry
@@ -40,6 +41,9 @@ class SpoofProvider @Inject constructor(
         private const val LOCALE_SPOOF_ENABLED = "LOCALE_SPOOF_ENABLED"
         private const val LOCALE_SPOOF_LANG = "LOCALE_SPOOF_LANG"
         private const val LOCALE_SPOOF_COUNTRY = "LOCALE_SPOOF_COUNTRY"
+
+        // Fork: the store region picked by hand, an ISO 3166-1 code; blank = automatic.
+        private const val PREFERENCE_STORE_REGION = "MISE_STORE_REGION"
 
         private const val DEVICE_SPOOF_ENABLED = "DEVICE_SPOOF_ENABLED"
         private const val DEVICE_SPOOF_PROPERTIES = "DEVICE_SPOOF_PROPERTIES"
@@ -151,8 +155,41 @@ class SpoofProvider @Inject constructor(
         return (listOf(primary) + system).distinctBy { it.language }
     }
 
+    /**
+     * Fork: the region a Play language without one of its own is sent with — the system
+     * locale's, as every request was before the language list existed. Blank when the system
+     * has none Play can resolve.
+     */
+    val systemRegion: String
+        get() {
+            // The system's own list, not Locale.getDefault(): the app's language (MiseLanguage)
+            // is a per-app locale, which replaces the process default — and "ja" has no region.
+            val configured = LocaleManagerCompat.getSystemLocales(context)
+            return (0 until configured.size())
+                .mapNotNull { configured[it]?.withPlayRegion()?.country }
+                .firstOrNull { it.isNotEmpty() }
+                .orEmpty()
+        }
+
+    /** Fork: the store region picked by hand; blank while it is left to follow the language. */
+    var chosenRegion: String
+        get() = Preferences.getString(context, PREFERENCE_STORE_REGION)
+        set(value) = Preferences.putString(context, PREFERENCE_STORE_REGION, value)
+
+    /** Fork: what [storeRegion] is while nothing is picked: the language's own, else the system's. */
+    val automaticRegion: String
+        get() = languages.first().country.ifEmpty { systemRegion }
+
+    /** Fork: the region every Play request goes out with — which country's store answers. */
+    val storeRegion: String
+        get() = chosenRegion.ifEmpty { automaticRegion }
+
+    /**
+     * Fork: [languages] keeps the entries as chosen; the region is set only here, for the
+     * request, so the list on the Languages screen stays what the user put there.
+     */
     val locale: Locale
-        get() = languages.first()
+        get() = languages.first().withRegion(storeRegion)
 
     val additionalLocales: List<Locale>
         get() = languages.drop(1).filter {

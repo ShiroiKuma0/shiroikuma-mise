@@ -83,8 +83,8 @@ fun AppDetailsMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.title_manual_download)) },
-                icon = R.drawable.ic_download_manager,
+                text = { Text(text = stringResource(R.string.mise_versions_title)) },
+                icon = R.drawable.ic_list_check,
                 role = MenuRole.CONNECT,
                 opens = true,
                 onClick = { onClick(MenuItem.MANUAL_DOWNLOAD) },

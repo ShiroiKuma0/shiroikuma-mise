@@ -94,7 +94,8 @@ fun AppUpdateItem(
     heldState: HeldState? = null,
     onSkip: () -> Unit = {},
     onTestAgain: () -> Unit = {},
-    onDetails: () -> Unit = {}
+    onDetails: () -> Unit = {},
+    onVersions: () -> Unit = {}
 ) {
     // Only the INSTALLING status shows as "Installing"; a downloaded-but-not-installed
     // (COMPLETED) app falls back to the "Update" action. isChecking is the pre-download
@@ -249,6 +250,17 @@ fun AppUpdateItem(
                                 onDetails()
                             },
                             icon = R.drawable.ic_about,
+                            opens = true
+                        )
+                        // Fork: straight to the versions of the app, to go back to an older one.
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.mise_versions_title)) },
+                            onClick = {
+                                menuOpen = false
+                                onVersions()
+                            },
+                            icon = R.drawable.ic_list_check,
+                            role = MenuRole.CONNECT,
                             opens = true
                         )
                         if (skipped) {

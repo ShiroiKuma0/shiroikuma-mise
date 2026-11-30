@@ -14,6 +14,7 @@ import com.aurora.store.data.room.MigrationHelper.MIGRATION_13_14
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_14_15
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_15_16
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_16_17
+import com.aurora.store.data.room.MigrationHelper.MIGRATION_17_18
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_1_2
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_2_3
 import com.aurora.store.data.room.MigrationHelper.MIGRATION_3_4
@@ -33,6 +34,7 @@ import com.aurora.store.data.room.notification.NotificationDao
 import com.aurora.store.data.room.review.ReviewDao
 import com.aurora.store.data.room.update.IgnoredUpdateDao
 import com.aurora.store.data.room.update.UpdateDao
+import com.aurora.store.data.room.version.KnownVersionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -69,7 +71,8 @@ object RoomModule {
             MIGRATION_13_14,
             MIGRATION_14_15,
             MIGRATION_15_16,
-            MIGRATION_16_17
+            MIGRATION_16_17,
+            MIGRATION_17_18
         )
         .addTypeConverter(downloadConverter)
         .addTypeConverter(accountConverter)
@@ -103,4 +106,8 @@ object RoomModule {
     @Provides
     fun providesNotificationDao(auroraDatabase: AuroraDatabase): NotificationDao =
         auroraDatabase.notificationDao()
+
+    @Provides
+    fun providesKnownVersionDao(auroraDatabase: AuroraDatabase): KnownVersionDao =
+        auroraDatabase.knownVersionDao()
 }

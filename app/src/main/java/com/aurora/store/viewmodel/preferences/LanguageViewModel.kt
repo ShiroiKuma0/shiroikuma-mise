@@ -28,7 +28,26 @@ class LanguageViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val initialPrimary = spoofProvider.locale
+    // Fork: the entry as listed — spoofProvider.locale may carry a region filled in for the
+    // request, which no entry of the list would ever equal.
+    private val initialPrimary = spoofProvider.languages.first()
+
+    /** Fork: the store region — picked by hand, and what it is while left automatic. */
+    data class StoreRegion(val effective: String, val chosen: String, val automatic: String)
+
+    private fun readRegion() = StoreRegion(
+        effective = spoofProvider.storeRegion,
+        chosen = spoofProvider.chosenRegion,
+        automatic = spoofProvider.automaticRegion
+    )
+
+    private val _storeRegion = MutableStateFlow(readRegion())
+    val storeRegion = _storeRegion.asStateFlow()
+
+    fun setStoreRegion(region: String) {
+        spoofProvider.chosenRegion = region
+        _storeRegion.value = readRegion()
+    }
 
     private val _languages = MutableStateFlow(spoofProvider.languages)
     val languages = _languages.asStateFlow()
@@ -79,6 +98,8 @@ class LanguageViewModel @Inject constructor(
         if (updated == _languages.value) return
         _languages.value = updated
         spoofProvider.setLanguages(updated)
+        // The automatic region follows the primary language
+        _storeRegion.value = readRegion()
         _primaryChanged.value = updated.first() != initialPrimary
     }
 

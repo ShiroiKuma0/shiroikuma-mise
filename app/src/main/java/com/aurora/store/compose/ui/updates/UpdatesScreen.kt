@@ -316,6 +316,14 @@ fun UpdatesScreen(
                                 onTestAgain = { viewModel.testAgain(update.packageName) },
                                 onDetails = {
                                     onNavigateTo(Destination.AppDetails(update.packageName))
+                                },
+                                onVersions = {
+                                    onNavigateTo(
+                                        Destination.AppDetails(
+                                            update.packageName,
+                                            showVersions = true
+                                        )
+                                    )
                                 }
                             )
                         }

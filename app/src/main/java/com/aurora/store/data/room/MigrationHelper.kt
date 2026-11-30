@@ -78,6 +78,10 @@ object MigrationHelper {
     val MIGRATION_16_17 = object : Migration(16, 17) {
         override fun migrate(db: SupportSQLiteDatabase) = migrateFrom16To17(db)
     }
+
+    val MIGRATION_17_18 = object : Migration(17, 18) {
+        override fun migrate(db: SupportSQLiteDatabase) = migrateFrom17To18(db)
+    }
     private const val TAG = "MigrationHelper"
 
     private fun migrateFrom1To2(database: SupportSQLiteDatabase) {
@@ -423,6 +427,32 @@ object MigrationHelper {
             database.setTransactionSuccessful()
         } catch (exception: Exception) {
             Log.e(TAG, "Failed while migrating from database version 16 to 17", exception)
+        } finally {
+            database.endTransaction()
+        }
+    }
+
+    /**
+     * Fork: add the known_version table — every version of an app this install has come across,
+     * with what Play answered when it was last asked for. It feeds the version picker.
+     */
+    private fun migrateFrom17To18(database: SupportSQLiteDatabase) {
+        database.beginTransaction()
+        try {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS `known_version` (" +
+                    "`packageName` TEXT NOT NULL, " +
+                    "`versionCode` INTEGER NOT NULL, " +
+                    "`versionName` TEXT NOT NULL, " +
+                    "`releaseDate` TEXT NOT NULL, " +
+                    "`seenAt` INTEGER NOT NULL, " +
+                    "`available` INTEGER, " +
+                    "`checkedAt` INTEGER, " +
+                    "PRIMARY KEY(`packageName`, `versionCode`))"
+            )
+            database.setTransactionSuccessful()
+        } catch (exception: Exception) {
+            Log.e(TAG, "Failed while migrating from database version 17 to 18", exception)
         } finally {
             database.endTransaction()
         }

@@ -16,6 +16,7 @@ import com.aurora.store.data.installer.base.InstallerBase
 import com.aurora.store.data.model.Installer
 import com.aurora.store.data.model.InstallerInfo
 import com.aurora.store.data.room.download.Download
+import com.aurora.store.mise.MiseVersions
 import com.aurora.store.util.PackageUtil.isSharedLibraryInstalled
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -77,8 +78,12 @@ class RootInstaller @Inject constructor(
         }
 
         val userId = Process.myUid() / 100_000
+        // Fork: going down a version is asked for outright; root is allowed to.
+        val downgrade = sharedLibPkgName.isBlank() &&
+            MiseVersions.isDowngrade(context, packageName, versionCode)
+        val flags = if (downgrade) "-r ${MiseVersions.PM_DOWNGRADE_FLAG}" else "-r"
         val result: Shell.Result =
-            Shell.cmd("pm install-create -i $PLAY_PACKAGE_NAME --user $userId -r -S $totalSize")
+            Shell.cmd("pm install-create -i $PLAY_PACKAGE_NAME --user $userId $flags -S $totalSize")
                 .exec()
 
         val response = result.out

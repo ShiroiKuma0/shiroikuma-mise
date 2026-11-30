@@ -26,6 +26,8 @@ import com.aurora.store.data.room.update.IgnoredUpdate
 import com.aurora.store.data.room.update.IgnoredUpdateDao
 import com.aurora.store.data.room.update.Update
 import com.aurora.store.data.room.update.UpdateDao
+import com.aurora.store.data.room.version.KnownVersion
+import com.aurora.store.data.room.version.KnownVersionDao
 
 @Database(
     entities = [
@@ -36,11 +38,13 @@ import com.aurora.store.data.room.update.UpdateDao
         LocalReview::class,
         Account::class,
         AppAccountBinding::class,
-        AppNotification::class
+        AppNotification::class,
+        KnownVersion::class
     ],
     // Fork: 17 is ours — upstream's 14, 15 and 16 arrived after the fork had already shipped a
     // version 14 of its own (the tested mark). See MigrationHelper.MIGRATION_16_17.
-    version = 17,
+    // 18 is ours too: the known_version table behind the version picker.
+    version = 18,
     exportSchema = true
 )
 @TypeConverters(DownloadConverter::class, AccountConverter::class)
@@ -53,4 +57,5 @@ abstract class AuroraDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
     abstract fun appAccountBindingDao(): AppAccountBindingDao
     abstract fun notificationDao(): NotificationDao
+    abstract fun knownVersionDao(): KnownVersionDao
 }
