@@ -35,6 +35,7 @@ import com.aurora.store.data.ExodusRepository
 import com.aurora.store.data.event.AuthEvent
 import com.aurora.store.data.event.InstallerEvent
 import com.aurora.store.data.helper.DownloadHelper
+import com.aurora.store.data.installer.AppInstaller
 import com.aurora.store.data.model.AppState
 import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.ExodusTracker
@@ -53,6 +54,8 @@ import com.aurora.store.data.room.review.LocalReview.Companion.toReview
 import com.aurora.store.data.room.review.ReviewDao
 import com.aurora.store.data.room.update.IgnoredUpdate
 import com.aurora.store.data.room.update.IgnoredUpdateDao
+import com.aurora.store.data.room.version.KnownVersion
+import com.aurora.store.mise.MiseVersions
 import com.aurora.store.util.CertUtil
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.Preferences
@@ -64,6 +67,7 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -98,7 +102,8 @@ class AppDetailsViewModel @Inject constructor(
     private val json: Json,
     private val accountRepository: AccountRepository,
     private val exodusRepository: ExodusRepository,
-    private val ignoredUpdateDao: IgnoredUpdateDao
+    private val ignoredUpdateDao: IgnoredUpdateDao,
+    private val miseVersions: MiseVersions
 ) : ViewModel() {
 
     private val _app = MutableStateFlow<App?>(null)
@@ -180,6 +185,60 @@ class AppDetailsViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    // Fork: every version of the loaded app this install has come across, newest first — the
+    // version picker's list.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val knownVersions: StateFlow<List<KnownVersion>> = app
+        .filterNotNull()
+        .flatMapLatest { loadedApp -> miseVersions.versions(loadedApp.packageName) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Fork: where the request for one chosen version of the app stands. */
+    sealed interface VersionRequest {
+        val versionCode: Long
+
+        /** Play is being asked whether it still serves the version. */
+        data class Checking(override val versionCode: Long) : VersionRequest
+        data class Available(override val versionCode: Long) : VersionRequest
+        data class Unavailable(override val versionCode: Long) : VersionRequest
+
+        /** The question could not be settled; a download may still work. */
+        data class Unknown(override val versionCode: Long) : VersionRequest
+
+        /**
+         * The version is older than the installed one and the installer cannot go down in
+         * place: the app has to be uninstalled first, and the user has to say so.
+         */
+        data class NeedsUninstall(
+            override val versionCode: Long,
+            val installedVersionName: String
+        ) : VersionRequest
+
+        /** Availability unknown, so nothing is uninstalled on a guess. */
+        data class UninstallRefused(override val versionCode: Long) : VersionRequest
+    }
+
+    private val _versionRequest = MutableStateFlow<VersionRequest?>(null)
+    val versionRequest = _versionRequest.asStateFlow()
+
+    // One-shot: the chosen version passed every check, hand it to the screen's install path.
+    private val _versionCleared = MutableSharedFlow<App>(extraBufferCapacity = 1)
+    val versionCleared = _versionCleared.asSharedFlow()
+
+    private var versionJob: Job? = null
+
+    // The version waiting for the app's uninstall to finish, with the hold it asked for.
+    private var afterUninstall: PendingVersion? = null
+
+    private data class PendingVersion(
+        val app: App,
+        val hold: Boolean,
+        val leavingVersionCode: Long,
+        val leavingVersionName: String,
+        // When the uninstall was asked for; 0 until the user has agreed to it.
+        val uninstallAskedAt: Long = 0L
+    )
+
     private val _installError = MutableStateFlow<InstallError?>(null)
     val installError = _installError.asStateFlow()
 
@@ -255,6 +314,9 @@ class AppDetailsViewModel @Inject constructor(
                 _app.value = playClient.apps.details(packageName).copy(
                     isInstalled = PackageUtil.isInstalled(context, packageName)
                 )
+                // Fork: the version Play offers now and the one installed join the history.
+                _app.value?.let { miseVersions.record(packageName, it.versionCode, it.versionName) }
+                miseVersions.recordInstalled(listOf(packageName))
                 val existingDownload = downloadHelper.getDownload(packageName)
 
                 // A COMPLETED record for an app that is no longer installed means the app was
@@ -485,6 +547,7 @@ class AppDetailsViewModel @Inject constructor(
         AuroraApp.events.installerEvent
             .filter { it.packageName == app.value?.packageName }
             .onEach { event ->
+                if (event is InstallerEvent.Uninstalled) onUninstalledForVersion()
                 if (event is InstallerEvent.Failed && !event.cancelled) {
                     _installError.value = InstallError(event.error, event.extra)
                 }
@@ -614,9 +677,145 @@ class AppDetailsViewModel @Inject constructor(
             _versionLookupInProgress.value = true
             try {
                 _exodusVersions.value = exodusRepository.fetchVersions(packageName)
+                // Fork: what Exodus lists joins the history, which is what the picker shows.
+                miseVersions.record(
+                    _exodusVersions.value.map {
+                        MiseVersions.Seen(packageName, it.versionCode, it.version, it.date)
+                    }
+                )
             } finally {
                 _versionLookupInProgress.value = false
             }
+        }
+    }
+
+    /** Fork: the app as it is to be requested at [versionCode], named as the history knows it. */
+    private fun appAt(versionCode: Long): App? {
+        val loaded = app.value ?: return null
+        if (versionCode == loaded.versionCode) return loaded
+        val name = knownVersions.value.firstOrNull { it.versionCode == versionCode }
+            ?.versionName?.takeIf { it.isNotBlank() }
+        return loaded.copy(
+            versionCode = versionCode,
+            versionName = name ?: versionCode.toString(),
+            dependencies = loaded.dependencies.copy(
+                dependentLibraries = loaded.dependencies.dependentLibraries.map { lib ->
+                    lib.copy(versionCode = versionCode)
+                }
+            )
+        )
+    }
+
+    /**
+     * Fork: asks Play whether it still serves [versionCode], for the status line under the
+     * version field. A request already settled for that version is left alone.
+     */
+    fun checkVersion(versionCode: Long) {
+        val loaded = app.value ?: return
+        if (_versionRequest.value?.versionCode == versionCode) return
+        versionJob?.cancel()
+        versionJob = viewModelScope.launch {
+            _versionRequest.value = VersionRequest.Checking(versionCode)
+            _versionRequest.value = settled(loaded, versionCode)
+        }
+    }
+
+    private suspend fun settled(loaded: App, versionCode: Long): VersionRequest =
+        when (miseVersions.probe(loaded, versionCode)) {
+            MiseVersions.Availability.AVAILABLE -> VersionRequest.Available(versionCode)
+            MiseVersions.Availability.UNAVAILABLE -> VersionRequest.Unavailable(versionCode)
+            MiseVersions.Availability.UNKNOWN -> VersionRequest.Unknown(versionCode)
+        }
+
+    /** Fork: forget the standing request, e.g. because the version field was edited. */
+    fun clearVersionRequest() {
+        versionJob?.cancel()
+        afterUninstall = null
+        _versionRequest.value = null
+    }
+
+    /**
+     * Fork: install [versionCode] of the loaded app. Play is asked first whether it serves the
+     * version, so a dead version code costs one request instead of a failed download — and so
+     * nothing is ever uninstalled for a version that cannot be had.
+     *
+     * @param hold Hold the app at that version afterwards.
+     */
+    fun requestVersion(versionCode: Long, hold: Boolean) {
+        val loaded = app.value ?: return
+        val requested = appAt(versionCode) ?: return
+        versionJob?.cancel()
+        versionJob = viewModelScope.launch {
+            val known = _versionRequest.value
+                ?.takeIf { it.versionCode == versionCode && it is VersionRequest.Available }
+            val answer = known ?: run {
+                _versionRequest.value = VersionRequest.Checking(versionCode)
+                settled(loaded, versionCode)
+            }
+            if (answer is VersionRequest.Unavailable) {
+                _versionRequest.value = answer
+                return@launch
+            }
+
+            val packageName = loaded.packageName
+            val leavingCode = PackageUtil.getInstalledVersionCode(context, packageName)
+            val leavingName = PackageUtil.getInstalledVersionName(context, packageName)
+            val pending = PendingVersion(requested, hold, leavingCode, leavingName)
+
+            val inPlace = !miseVersions.isDowngrade(packageName, versionCode) ||
+                withContext(Dispatchers.IO) { miseVersions.canDowngradeInPlace() }
+            when {
+                inPlace -> {
+                    applyHold(pending)
+                    _versionRequest.value = null
+                    _versionCleared.emit(requested)
+                }
+
+                answer is VersionRequest.Available -> {
+                    afterUninstall = pending
+                    _versionRequest.value = VersionRequest.NeedsUninstall(versionCode, leavingName)
+                }
+
+                else -> _versionRequest.value = VersionRequest.UninstallRefused(versionCode)
+            }
+        }
+    }
+
+    /** Fork: the user agreed to lose the app's data — uninstall, then install the version. */
+    fun uninstallForVersion() {
+        val pending = afterUninstall ?: return
+        afterUninstall = pending.copy(uninstallAskedAt = System.currentTimeMillis())
+        _versionRequest.value = null
+        AppInstaller.uninstall(context, pending.app.packageName)
+    }
+
+    fun dismissVersionRequest() {
+        afterUninstall = null
+        _versionRequest.value = null
+    }
+
+    private fun onUninstalledForVersion() {
+        val pending = afterUninstall ?: return
+        afterUninstall = null
+        // Only the uninstall just agreed to counts. One that comes later — the system's
+        // question was declined, and the app removed by hand some time after — installs nothing.
+        val age = System.currentTimeMillis() - pending.uninstallAskedAt
+        if (pending.uninstallAskedAt == 0L || age > UNINSTALL_WINDOW_MS) return
+        viewModelScope.launch(Dispatchers.IO) {
+            applyHold(pending)
+            if (hasSpaceFor(pending.app)) downloadHelper.enqueueApp(pending.app)
+        }
+    }
+
+    private suspend fun applyHold(pending: PendingVersion) {
+        if (!pending.hold) return
+        val steppingDown = pending.leavingVersionCode > pending.app.versionCode
+        withContext(Dispatchers.IO) {
+            miseVersions.holdAt(
+                pending.app.packageName,
+                if (steppingDown) pending.leavingVersionCode else 0L,
+                pending.leavingVersionName
+            )
         }
     }
 
@@ -643,6 +842,8 @@ class AppDetailsViewModel @Inject constructor(
     }
 
     private companion object {
+        const val UNINSTALL_WINDOW_MS = 3 * 60 * 1000L
+
         val categoryCache = ConcurrentHashMap<ContentType, List<Category>>()
     }
 }

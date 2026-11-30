@@ -16,6 +16,7 @@ import com.aurora.store.R
 import com.aurora.store.data.room.AuroraDatabase
 import com.aurora.store.data.room.favourite.Favourite
 import com.aurora.store.data.room.update.IgnoredUpdate
+import com.aurora.store.data.room.version.KnownVersion
 import com.aurora.store.util.Preferences
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -365,10 +366,55 @@ object MiseBackup {
                     }
                 )
             )
+            // The version history belongs with the holds: it is what a held app is taken
+            // back to. Absent from an older backup, which then simply restores none.
+            put(
+                "known_versions",
+                JSONArray(
+                    database(context).knownVersionDao().all().map { version ->
+                        JSONObject().apply {
+                            put("packageName", version.packageName)
+                            put("versionCode", version.versionCode)
+                            put("versionName", version.versionName)
+                            put("releaseDate", version.releaseDate)
+                            put("seenAt", version.seenAt)
+                        }
+                    }
+                )
+            )
+        }
+    }
+
+    /**
+     * Merges the backed-up version history into the present one. Availability is not carried:
+     * what Play served the device the backup was made on says nothing about this one.
+     */
+    private suspend fun restoreKnownVersions(context: Context, json: JSONObject) {
+        val array = json.optJSONArray("known_versions") ?: return
+        val dao = database(context).knownVersionDao()
+        val rows = (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val packageName = item.optString("packageName").takeIf { it.isNotBlank() }
+                ?: return@mapNotNull null
+            val versionCode = item.optLong("versionCode").takeIf { it > 0 }
+                ?: return@mapNotNull null
+            KnownVersion(
+                packageName = packageName,
+                versionCode = versionCode,
+                versionName = item.optString("versionName"),
+                releaseDate = item.optString("releaseDate"),
+                seenAt = item.optLong("seenAt", System.currentTimeMillis())
+            )
+        }
+        if (rows.isEmpty()) return
+        dao.insertNew(rows)
+        rows.filter { it.versionName.isNotBlank() || it.releaseDate.isNotBlank() }.forEach {
+            dao.complete(it.packageName, it.versionCode, it.versionName, it.releaseDate)
         }
     }
 
     private suspend fun restoreIgnoredUpdates(context: Context, json: JSONObject) {
+        restoreKnownVersions(context, json)
         val array = json.optJSONArray("ignored_updates") ?: return
         val dao = database(context).ignoredUpdateDao()
         (0 until array.length()).forEach { index ->

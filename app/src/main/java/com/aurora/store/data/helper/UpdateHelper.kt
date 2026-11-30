@@ -31,6 +31,7 @@ import com.aurora.store.data.room.update.Update
 import com.aurora.store.data.room.update.UpdateDao
 import com.aurora.store.data.room.update.isIgnoredBy
 import com.aurora.store.data.work.UpdateWorker
+import com.aurora.store.mise.MiseVersions
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.Preferences
 import com.aurora.store.util.Preferences.PREFERENCES_UPDATES_RESTRICTIONS_BATTERY
@@ -57,6 +58,7 @@ import kotlinx.coroutines.launch
 class UpdateHelper @Inject constructor(
     private val updateDao: UpdateDao,
     private val ignoredUpdateDao: IgnoredUpdateDao,
+    private val miseVersions: MiseVersions,
     @ApplicationContext private val context: Context
 ) {
 
@@ -155,6 +157,8 @@ class UpdateHelper @Inject constructor(
         AuroraApp.events.installerEvent.onEach {
             when (it) {
                 is InstallerEvent.Installed -> {
+                    // Fork: whatever got installed is a version known to exist.
+                    miseVersions.recordInstalled(listOf(it.packageName))
                     markTested(it.packageName)
                     deleteUpdate(it.packageName)
                 }

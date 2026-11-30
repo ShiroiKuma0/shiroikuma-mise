@@ -156,4 +156,38 @@
     <string name="mise_ui_language_row">言語: %1$s</string>
     <string name="mise_ui_language_system">システムの既定</string>
     <string name="mise_ui_language_summary">このアプリだけに適用されます。ストアの表示内容は、システムまたは偽装の設定に従います。</string>
+
+    <!-- Versions: install an older version of an app -->
+    <string name="mise_versions_title">バージョン</string>
+    <string name="mise_versions_hint">インストールするバージョンコードを入力するか、一覧から選んでください。</string>
+    <string name="mise_versions_field_label">バージョンコード</string>
+    <string name="mise_versions_name">バージョン %1$s</string>
+    <string name="mise_versions_pick">既知のバージョン</string>
+    <string name="mise_versions_pick_title">バージョンを選択</string>
+    <string name="mise_versions_empty">既知のバージョンはまだありません。更新が提示またはインストールされるたびに、一覧に追加されます。</string>
+    <string name="mise_versions_note">Google が配信するのは、現在も保持しているバージョンだけです。ダウンロードの前に、そのバージョンが入手できるか確認します。</string>
+    <string name="mise_versions_checking">入手できるか確認しています…</string>
+    <string name="mise_versions_available">入手可能</string>
+    <string name="mise_versions_unavailable">入手不可</string>
+    <string name="mise_versions_unavailable_long">バージョン %1$d は、この端末向けにはもう配信されていません。</string>
+    <string name="mise_versions_unknown">確認できませんでした — ダウンロードは成功する場合があります。</string>
+    <string name="mise_versions_uninstall_refused">このバージョンが入手できるか確認できなかったため、アンインストールは行いませんでした。後でもう一度お試しください。</string>
+    <string name="mise_versions_installed">インストール済み</string>
+    <string name="mise_versions_newest">最新</string>
+    <string name="mise_versions_seen_on">初回確認 %1$s</string>
+    <string name="mise_versions_hold">このバージョンで保留</string>
+    <string name="mise_versions_hold_summary">これより新しいバージョンは「無視中」に表示されるだけで、自動ではインストールされません。</string>
+    <string name="mise_versions_downgrade_title">先にアンインストールしますか？</string>
+    <string name="mise_versions_downgrade_message">%1$s は現在バージョン %2$s です。Android では新しいバージョンの上に古いバージョンをインストールできないため、先にアプリをアンインストールする必要があります。アプリのデータは失われます。\n\nバージョン %3$s は入手可能で、アンインストール後すぐにダウンロードしてインストールします。</string>
+    <string name="mise_versions_downgrade_confirm">アンインストールしてインストール</string>
+
+    <!-- Languages: the region the primary Play language is sent with -->
+    <string name="mise_play_region">ストアの地域: %1$s</string>
+    <string name="mise_play_region_none">ストアの地域なし — Google は接続元のアドレスで判断します</string>
+    <string name="mise_play_region_auto">ストアの地域: %1$s (%2$s) — 自動</string>
+    <string name="mise_region_title">ストアの地域</string>
+    <string name="mise_region_summary">検索やその他すべての要求に、どの国の Google Play が応答するかを決めます。自動の場合は Google Play の第一言語、次にシステムの設定に従います。サインインは次回の起動時に更新されます。</string>
+    <string name="mise_region_search_hint">国を検索</string>
+    <string name="mise_region_auto">自動 — %1$s</string>
+    <string name="mise_region_auto_none">自動 — なし(Google は接続元のアドレスで判断します)</string>
 </resources>

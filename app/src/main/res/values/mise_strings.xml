@@ -162,4 +162,38 @@
     <string name="mise_ui_language_row">Language: %1$s</string>
     <string name="mise_ui_language_system">System default</string>
     <string name="mise_ui_language_summary">For this app only. What the store shows follows the system or the spoof settings.</string>
+
+    <!-- Versions: install an older version of an app -->
+    <string name="mise_versions_title">Versions</string>
+    <string name="mise_versions_hint">Enter the version code to install, or pick a version from the list.</string>
+    <string name="mise_versions_field_label">Version code</string>
+    <string name="mise_versions_name">Version %1$s</string>
+    <string name="mise_versions_pick">Known versions</string>
+    <string name="mise_versions_pick_title">Pick a version</string>
+    <string name="mise_versions_empty">No versions are known yet. The list grows with every update that is offered or installed.</string>
+    <string name="mise_versions_note">Google serves only the versions it still keeps. The version is checked before anything is downloaded.</string>
+    <string name="mise_versions_checking">Checking whether Google still serves it…</string>
+    <string name="mise_versions_available">Available</string>
+    <string name="mise_versions_unavailable">Not available</string>
+    <string name="mise_versions_unavailable_long">Google no longer serves version %1$d for this device.</string>
+    <string name="mise_versions_unknown">Could not be checked — the download may still work.</string>
+    <string name="mise_versions_uninstall_refused">Could not check whether this version is available, so nothing was uninstalled. Try again later.</string>
+    <string name="mise_versions_installed">Installed</string>
+    <string name="mise_versions_newest">Newest</string>
+    <string name="mise_versions_seen_on">First seen %1$s</string>
+    <string name="mise_versions_hold">Hold at this version</string>
+    <string name="mise_versions_hold_summary">Newer versions stay listed under Ignored and are never installed on their own.</string>
+    <string name="mise_versions_downgrade_title">Uninstall first?</string>
+    <string name="mise_versions_downgrade_message">%1$s is on version %2$s. Android does not install an older version over a newer one, so the app has to be uninstalled first — its data will be lost.\n\nVersion %3$s is available; it is downloaded and installed right after.</string>
+    <string name="mise_versions_downgrade_confirm">Uninstall and install</string>
+
+    <!-- Languages: the region the primary Play language is sent with -->
+    <string name="mise_play_region">Store region: %1$s</string>
+    <string name="mise_play_region_none">No store region — Google goes by the network address</string>
+    <string name="mise_play_region_auto">Store region: %1$s (%2$s) — automatic</string>
+    <string name="mise_region_title">Store region</string>
+    <string name="mise_region_summary">Which country\'s Google Play answers searches and every other request. Automatic follows the first Play language, then the system. The sign-in is renewed on the next start.</string>
+    <string name="mise_region_search_hint">Search for a country</string>
+    <string name="mise_region_auto">Automatic — %1$s</string>
+    <string name="mise_region_auto_none">Automatic — none, Google goes by the network address</string>
 </resources>

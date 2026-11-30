@@ -20,3 +20,16 @@ fun Locale.withPlayRegion(): Locale = when (country) {
     in isoCountries, "" -> this
     else -> Locale.Builder().setLocale(this).setRegion("").build()
 }
+
+/**
+ * Fork: same locale in [region], whatever its own was; unchanged when Play cannot resolve it.
+ *
+ * A request without a region is not region-less to Play: it falls back to the country of the
+ * network address, so the store answers as wherever the connection happens to come out.
+ */
+fun Locale.withRegion(region: String): Locale =
+    if (region !in isoCountries || region == country) {
+        this
+    } else {
+        Locale.Builder().setLocale(this).setRegion(region).build()
+    }

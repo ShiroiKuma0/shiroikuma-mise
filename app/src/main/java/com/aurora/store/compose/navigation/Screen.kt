@@ -38,7 +38,8 @@ sealed class Screen : NavKey, Parcelable {
     data class PublisherProfile(val publisherId: String) : Screen()
 
     @Serializable
-    data class AppDetails(val packageName: String) : Screen()
+    // Fork: showVersions opens the app's page with its Versions pane already up.
+    data class AppDetails(val packageName: String, val showVersions: Boolean = false) : Screen()
 
     @Serializable
     data object Search : Screen()

@@ -5,11 +5,15 @@
 
 package com.aurora.store.compose.ui.preferences.language
 
+import com.aurora.store.compose.composable.OutlinedButton
+import com.aurora.store.compose.ui.mise.MiseRegionDialog
+import com.aurora.store.compose.ui.mise.regionName
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -41,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
@@ -66,6 +71,20 @@ fun LanguagePreferenceScreen(
     val available by viewModel.available.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val primaryChanged by viewModel.primaryChanged.collectAsStateWithLifecycle()
+    val storeRegion by viewModel.storeRegion.collectAsStateWithLifecycle()
+    var showRegionPicker by remember { mutableStateOf(false) }
+
+    if (showRegionPicker) {
+        MiseRegionDialog(
+            chosen = storeRegion.chosen,
+            automatic = storeRegion.automatic,
+            onPick = { region ->
+                showRegionPicker = false
+                viewModel.setStoreRegion(region)
+            },
+            onDismiss = { showRegionPicker = false }
+        )
+    }
 
     val resources = LocalResources.current
     val focusManager = LocalFocusManager.current
@@ -152,6 +171,41 @@ fun LanguagePreferenceScreen(
             }
 
             if (query.isBlank()) {
+                // Fork: the store region, which decides which country's Play answers
+                item(key = "store-region") {
+                    OutlinedButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = dimensionResource(R.dimen.spacing_medium)),
+                        onClick = { showRegionPicker = true }
+                    ) {
+                        Text(
+                            text = when {
+                                storeRegion.effective.isEmpty() ->
+                                    stringResource(R.string.mise_play_region_none)
+
+                                storeRegion.chosen.isEmpty() -> stringResource(
+                                    R.string.mise_play_region_auto,
+                                    regionName(storeRegion.effective),
+                                    storeRegion.effective
+                                )
+
+                                else -> stringResource(
+                                    R.string.mise_play_region,
+                                    "${regionName(storeRegion.effective)} " +
+                                        "(${storeRegion.effective})"
+                                )
+                            },
+                            color = if (storeRegion.effective.isEmpty()) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                Color.Unspecified
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(text = "›")
+                    }
+                }
                 item(key = "header-selected") {
                     SectionHeader(title = stringResource(R.string.language_selected))
                 }
@@ -193,15 +247,19 @@ fun LanguagePreferenceScreen(
                         },
                         headlineContent = { Text(locale.displayName) },
                         supportingContent = {
-                            Text(
-                                stringResource(
-                                    if (index == 0) {
-                                        R.string.language_primary
-                                    } else {
-                                        R.string.language_secondary
-                                    }
+                            Column {
+                                Text(
+                                    stringResource(
+                                        if (index == 0) {
+                                            R.string.language_primary
+                                        } else {
+                                            R.string.language_secondary
+                                        }
+                                    )
                                 )
-                            )
+                                // Fork: only the primary language reaches Play, with the store
+                                // region shown and set by the pill under this list.
+                            }
                         },
                         trailingContent = if (languages.size > 1) {
                             {

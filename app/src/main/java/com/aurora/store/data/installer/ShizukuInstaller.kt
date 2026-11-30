@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import com.aurora.extensions.TAG
 import com.aurora.store.R
+import com.aurora.store.mise.MiseVersions
 import com.aurora.store.data.installer.base.InstallerBase
 import com.aurora.store.data.model.Installer
 import com.aurora.store.data.model.InstallerInfo
@@ -99,8 +100,13 @@ class ShizukuInstaller @Inject constructor(
             return
         }
 
+        // Fork: going down a version is asked for outright. The system grants it to a root
+        // server only; a shell one is refused as before, with the downgrade error.
+        val downgrade = sharedLibPkgName.isBlank() &&
+            MiseVersions.isDowngrade(context, packageName, versionCode)
+
         val created = exec(
-            listOf(
+            listOfNotNull(
                 "pm",
                 "install-create",
                 "-i",
@@ -108,6 +114,7 @@ class ShizukuInstaller @Inject constructor(
                 "--user",
                 (Process.myUid() / 100_000).toString(),
                 "-r",
+                MiseVersions.PM_DOWNGRADE_FLAG.takeIf { downgrade },
                 "-S",
                 files.sumOf { it.length() }.toString()
             )

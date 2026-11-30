@@ -38,6 +38,7 @@ import com.aurora.store.data.room.update.IgnoredUpdateDao
 import com.aurora.store.data.room.update.Update
 import com.aurora.store.data.room.update.UpdateDao
 import com.aurora.store.data.room.update.isIgnoredBy
+import com.aurora.store.mise.MiseVersions
 import com.aurora.store.util.CertUtil
 import com.aurora.store.util.NotificationUtil
 import com.aurora.store.util.PackageUtil
@@ -79,6 +80,7 @@ class UpdateWorker @AssistedInject constructor(
     private val authProvider: AuthProvider,
     tokenProvider: GoogleAccountTokenProvider,
     private val playClient: PlayClient,
+    private val miseVersions: MiseVersions,
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters
 ) : AuthWorker(authProvider, tokenProvider, context, workerParams) {
@@ -154,6 +156,18 @@ class UpdateWorker @AssistedInject constructor(
             val allUpdates = checkUpdates()
                 .also {
                     updateDao.insertUpdates(it)
+                    // Fork: both ends of every update join the version history — the version
+                    // offered and the one it would replace, which is the one to go back to.
+                    miseVersions.record(
+                        it.map { update ->
+                            MiseVersions.Seen(
+                                update.packageName,
+                                update.versionCode,
+                                update.versionName
+                            )
+                        }
+                    )
+                    miseVersions.recordInstalled(it.map { update -> update.packageName })
                     Preferences.putLong(
                         context,
                         PREFERENCE_UPDATES_LAST_CHECKED,

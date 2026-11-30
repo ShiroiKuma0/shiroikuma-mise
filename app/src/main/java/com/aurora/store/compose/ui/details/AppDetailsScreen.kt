@@ -6,6 +6,16 @@
 
 package com.aurora.store.compose.ui.details
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.dp
+import com.aurora.store.compose.composable.OutlinedButton
+import com.aurora.store.compose.ui.mise.MiseVersionsScreen
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
@@ -129,9 +139,13 @@ fun AppDetailsScreen(
     packageName: String,
     onNavigateTo: (Destination) -> Unit,
     viewModel: AppDetailsViewModel = hiltViewModel(key = packageName),
-    forceSinglePane: Boolean = false
+    forceSinglePane: Boolean = false,
+    showVersions: Boolean = false
 ) {
     val context = LocalContext.current
+    // Fork: the Versions pane is opened once on arrival, not again each time the content below
+    // is rebuilt by a change of state.
+    var versionsPending by rememberSaveable { mutableStateOf(showVersions) }
 
     val app by viewModel.app.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -204,6 +218,8 @@ fun AppDetailsScreen(
                     suggestionsBundle = suggestionsBundle,
                     isFavorite = favorite,
                     isHeld = held,
+                    openVersions = versionsPending,
+                    onVersionsOpened = { versionsPending = false },
                     isAnonymous = viewModel.authProvider.isAnonymous,
                     canDownload = canDownload,
                     testingProgramUpdating = testingProgramUpdating,
@@ -312,6 +328,8 @@ private fun ScreenContentApp(
     suggestionsBundle: StreamBundle? = StreamBundle.EMPTY,
     isFavorite: Boolean = false,
     isHeld: Boolean = false,
+    openVersions: Boolean = false,
+    onVersionsOpened: () -> Unit = {},
     isAnonymous: Boolean = true,
     canDownload: Boolean = false,
     testingProgramUpdating: Boolean = false,
@@ -437,6 +455,13 @@ private fun ScreenContentApp(
                 withFrameNanos { }
             }
             scaffoldNavigator.navigateTo(SupportingPaneScaffoldRole.Extra, screen)
+        }
+    }
+
+    LaunchedEffect(openVersions) {
+        if (openVersions) {
+            onVersionsOpened()
+            if (canAcquire) showExtraPane(ExtraScreen.ManualDownload)
         }
     }
 
@@ -661,7 +686,7 @@ private fun ScreenContentApp(
                     Actions(
                         primaryActionDisplayName = primaryActionName,
                         secondaryActionDisplayName = stringResource(
-                            R.string.title_manual_download
+                            R.string.mise_versions_title
                         ),
                         isPrimaryActionEnabled = canAcquire,
                         isSecondaryActionEnabled = canAcquire,
@@ -706,6 +731,34 @@ private fun ScreenContentApp(
 
                     item {
                         SetupActions()
+                    }
+
+                    // Fork: every version of an installed app is one tap away. An app not
+                    // installed has the same pane as the secondary action above.
+                    if (state is AppState.Installed || state is AppState.Updatable) {
+                        item {
+                            OutlinedButton(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = dimensionResource(R.dimen.spacing_medium)
+                                    ),
+                                enabled = canAcquire,
+                                onClick = { showExtraPane(ExtraScreen.ManualDownload) }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_list_check),
+                                    contentDescription = null,
+                                    modifier = Modifier.requiredSize(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.mise_versions_title),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(text = "›")
+                            }
+                        }
                     }
 
                     item {
@@ -887,7 +940,8 @@ private fun ScreenContentApp(
             index = screen.index
         )
 
-        is ExtraScreen.ManualDownload -> ManualDownloadScreen(
+        // Fork: the Versions pane stands in for upstream's ManualDownloadScreen.
+        is ExtraScreen.ManualDownload -> MiseVersionsScreen(
             packageName = app.packageName,
             onRequestInstall = { requestedApp -> onInstall(requestedApp) }
         )

@@ -192,7 +192,9 @@ fun NavDisplay(startDestination: NavKey) {
                 Screen.PermissionRationale(destination.permissions)
             )
 
-            is Destination.AppDetails -> backstack.add(Screen.AppDetails(destination.packageName))
+            is Destination.AppDetails -> backstack.add(
+                Screen.AppDetails(destination.packageName, destination.showVersions)
+            )
             is Destination.DevProfile -> backstack.add(Screen.DevProfile(destination.devId))
             is Destination.AppUpdate -> Unit
             is Destination.StreamBrowse -> backstack.add(Screen.StreamBrowse(destination.cluster))
@@ -255,7 +257,8 @@ fun NavDisplay(startDestination: NavKey) {
             entry<Screen.AppDetails> { screen ->
                 AppDetailsScreen(
                     packageName = screen.packageName,
-                    onNavigateTo = ::navigate
+                    onNavigateTo = ::navigate,
+                    showVersions = screen.showVersions
                 )
             }
 
