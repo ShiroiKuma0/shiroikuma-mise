@@ -10,7 +10,7 @@ A fork of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) with **major 
 
 Installs **side-by-side** with Aurora Store (app id `shiroikuma.mise`).
 
-**📥 Latest release: [`4.8.5+2026-11-28.08-05.g5bfabd01+001`](https://github.com/ShiroiKuma0/shiroikuma-mise/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-mise/releases)
+**📥 Latest release: [`4.8.5+2026-11-28.08-05.g5bfabd01+004`](https://github.com/ShiroiKuma0/shiroikuma-mise/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-mise/releases)
 
 </div>
 
@@ -41,6 +41,18 @@ Tick **Hold at current version** in an app's ⋯ menu and it stays where it is. 
 Stock had the rule but offered it only from a pending update's sheet, and its background check ignored it anyway; here it is a toggle you can set on any installed app ahead of time, and it holds against the periodic run too.
 
 And a held app can still be **tried**. A newer version shows up as untested, with a **Test** button; install it, and if it disappoints, go back to the old one from a backup — the row then reads *Skipped*, dimmed and struck through with the day, so you never test the same version twice. Only when a still newer version appears does the row light up again. **Skip** marks a version without installing it at all.
+
+---
+
+## ⏪ Install an older version
+
+When an update breaks an app, go back. Every installed app has a **Versions ›** pill: it lists the versions 白い熊 店 has seen, asks Play whether the one you pick is still served, and installs it — over the newer one with root or a root Shizuku, or after a clearly announced uninstall otherwise. One switch holds the app there, so the broken version is not offered again.
+
+---
+
+## 🌍 Choose the store's region
+
+A pill in the search bar shows which country's Play store is being asked, and changes it: “Automatic” follows the phone, or pick any country. The same pill sits on Settings → Languages.
 
 ---
 

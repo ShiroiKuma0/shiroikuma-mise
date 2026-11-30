@@ -1,13 +1,13 @@
 {
-  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+001",
-  "version_code": "770001",
-  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+001/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+001.apk",
+  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+004",
+  "version_code": "770004",
+  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+004/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+004.apk",
   "icon_url": "",
-  "sha1": "5f5f617dd6d2e65288000b9c4d9a2399f7938d86",
-  "sha256": "e9ec0bea06ef52b96bbd4e375daea30bec3009c60ed4dfbedb2d4f571c55bb00",
-  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+001\n• Built on Aurora Store 4.8.5: updates as small binary patches, release date and version change per update, updates with new permissions held back, Play listing and grouped permissions on details, multi-select for installed apps\n• App language: 日本語 and English pinned on top, the other languages in a framed box, a flag on every row\n• Held apps and their tested marks are kept across the update",
-  "size": "9903000",
-  "last_commit": "42a9cdcf9eb5d9cdc7272ac303b94d7b42ffc759",
-  "updated_on": "11月 29, 2026",
-  "timestamp": "1795955260"
+  "sha1": "fd65b06674ffaabaa92a06b9e626851660adb9d1",
+  "sha256": "25f9705a507583e55ca9206feb96516c1e1b38728aee1e0e8abca77425fcd163",
+  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+004\n• Install an older version: a “Versions” pill on every installed app, known versions with availability, hold at the chosen version\n• Store region: search no longer falls back to the network's country; a pill in the search bar and on Settings → Languages chooses the region",
+  "size": "9933391",
+  "last_commit": "c6476724873ff807554158c41f8f41c866673008",
+  "updated_on": "11月 30, 2026",
+  "timestamp": "1796069146"
 }
