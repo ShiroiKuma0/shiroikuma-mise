@@ -5,6 +5,50 @@ naming the upstream release it is built on. Upstream Aurora Store's own history 
 [`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it — it is left untouched
 so every upstream sync merges cleanly.
 
+## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+004 — 2026-11-30
+
+Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
+`+001`; this release is fork work only. Builds `+002` and `+003` were test builds and are not
+published.
+
+### Install an older version
+
+- **A “Versions ›” pill on the page of every installed app**, and a “Versions” entry in the menu
+  of a row on the Updates screen. It opens the fork's own Versions pane, which replaces
+  upstream's “Manual download”.
+- **The app remembers the versions it has seen** — of every app at each update check, at each
+  install, and on its details page — and offers them in a “Known versions” picker with name,
+  date and whether Play still serves them. Any other version code can still be typed in.
+- **Availability is asked before the download:** the pane says whether Play still has the
+  version, instead of a download that fails later.
+- **“Hold at this version”** is one switch in the pane: the app is held, and the version being
+  left is marked as tried, so the Updates screen shows it as skipped instead of offering it
+  straight back.
+- **Going down a version is recognised.** With the Root installer, or Shizuku running as root,
+  the older version is installed over the newer one and the app keeps its data. Otherwise
+  Android refuses that, and a dialog says so plainly — uninstall first, the app's data is lost —
+  and installs the chosen version once the uninstall is confirmed.
+- The version history travels in the backup, in the held-updates category. The database moves
+  to version 18; the update keeps everything.
+
+### Store region
+
+- **Fixed: search results came from the wrong country.** Since “App language” was introduced,
+  Play requests carried a language without a region, and Google fell back to the country of the
+  network address — so a search could miss apps that the phone's own country has (Android Auto,
+  searched from abroad). The region now comes from the phone's system settings.
+- **The region can be chosen.** A pill in the search bar shows the region in force and opens a
+  picker — “Automatic” first, then every country, searchable by name or code. A search on screen
+  is run again in the new region.
+- **Settings → Languages shows the same pill** above the list, with a warning when no region
+  can be determined at all.
+- The region applies to every Play request and travels in the settings backup. After a change
+  the sign-in is renewed on the next start.
+
+### Not yet checked on the device
+
+This build was released without a report from the phone.
+
 ## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+001 — 2026-11-29
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — a sync from
