@@ -5,6 +5,22 @@ naming the upstream release it is built on. Upstream Aurora Store's own history 
 [`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it — it is left untouched
 so every upstream sync merges cleanly.
 
+## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+005 — 2026-12-02
+
+Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
+`+004`; this release is one fix in the fork.
+
+### Start-up
+
+- **No more “No network” on a start that is online.** Launched right after being unfrozen, with a
+  VPN up, the app lost its very first request — the check of the saved sign-in — to a failed name
+  lookup, and stopped on “No network” with the sign-in buttons. Nothing sent the check again; the
+  way out was to open the Google sign-in page and go back. The check is now repeated up to five
+  times, one second apart, when it fails at once (failed name lookup, refused connection), while
+  the splash stays on “Verifying session”. The fault came in with the sync onto 4.8.5, where a
+  failed check is no longer followed by a silent second request.
+- **The red status line of a failure is tappable** and sends the check again.
+
 ## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+004 — 2026-11-30
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
