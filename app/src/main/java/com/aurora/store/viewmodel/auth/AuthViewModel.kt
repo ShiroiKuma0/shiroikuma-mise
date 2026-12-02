@@ -34,6 +34,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -41,6 +42,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val SESSION_CHECK_RETRIES = 5
+private const val SESSION_CHECK_RETRY_DELAY = 1000L
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
@@ -271,7 +275,7 @@ class AuthViewModel @Inject constructor(
 
     private fun buildSavedAuthData() = viewModelScope.launch(Dispatchers.IO) {
         try {
-            if (authProvider.isSavedAuthDataValid()) {
+            if (isSavedAuthDataValidWithRetry()) {
                 _authState.value = AuthState.Valid
             } else {
                 // Generate and validate new auth
@@ -306,6 +310,30 @@ class AuthViewModel @Inject constructor(
             }
             _authState.value = AuthState.Failed(error)
         }
+    }
+
+    /**
+     * The saved-session check, repeated when the network is not there yet.
+     *
+     * The first request of a cold start can fail at once although the phone is online — seen
+     * when the app is launched right after being unfrozen while a VPN is up: the name lookup
+     * fails, and a second later the same request goes through. Nothing would send it again, as
+     * the splash retries only when the network status changes. Only the failures that come back
+     * immediately are repeated; a timeout has already taken its time.
+     */
+    private suspend fun isSavedAuthDataValidWithRetry(): Boolean {
+        repeat(SESSION_CHECK_RETRIES) { attempt ->
+            try {
+                return authProvider.isSavedAuthDataValid()
+            } catch (exception: IOException) {
+                if (exception !is UnknownHostException && exception !is ConnectException) {
+                    throw exception
+                }
+                Log.i(TAG, "Session check failed (${attempt + 1}), trying again", exception)
+                delay(SESSION_CHECK_RETRY_DELAY)
+            }
+        }
+        return authProvider.isSavedAuthDataValid()
     }
 
     private suspend fun verifyAndSaveAuth(
