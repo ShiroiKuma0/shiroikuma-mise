@@ -116,6 +116,9 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
 | `compose/composable/MiseButtons.kt` | drop-in `TextButton`/`Button`/`OutlinedButton`/`FilledTonalButton` with the house border by default |
 | `compose/composable/MiseDividers.kt` | drop-in `HorizontalDivider`/`VerticalDivider` taking thickness + colour from the knobs (0 = draw nothing) |
 | `compose/composable/MiseMenus.kt` | drop-in `DropdownMenu`/`DropdownMenuItem` in the house menu look: full-width outlined pill rows with an icon coloured by `MenuRole`, `opens` (›), `destructive`, `checked` (a toggle row with `MiseSwitch`), plus `MenuDivider` |
+| `mise/MiseVersions.kt` | the version history behind "install an older version": known versions, the availability probe, downgrade detection, hold at a version |
+| `compose/ui/mise/MiseVersionsScreen.kt` | the Versions pane (field, known-versions picker, hold switch, downgrade dialog) |
+| `compose/ui/mise/MiseRegionPicker.kt` | the store-region pill and its country picker |
 | `mise/MiseFlash.kt` | the black-yellow toast; `Context.toast()` and every direct call route through it |
 | `design/` | the icon's source SVG |
 
@@ -133,7 +136,7 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
   `iconColumn = false`. All seven menu files are switched over — switch upstream's new ones too.
 - **A new colour role is one line in `MiseUiState.ColorSlot`** (key + default) and one `ColorRow`
   on the UI page; only the first nine roles have properties of their own in `MiseUiConfig`.
-- **Held apps carry a "tested" mark** (`ignored_update.testedVersionCode/Name/At`, Room v17 — the fork's own step after upstream's 14–16; `MIGRATION_16_17` also heals a database from the fork's old v14, so **the next fork schema change is 18 or whatever follows upstream's latest, never a number upstream may take**). It
+- **Held apps carry a "tested" mark** (`ignored_update.testedVersionCode/Name/At`, Room v17 — the fork's own step after upstream's 14–16; `MIGRATION_16_17` also heals a database from the fork's old v14. v18 is the fork's too — the `known_version` table, see below — so **the next fork schema change is 19 or whatever follows upstream's latest, never a number upstream may take**). It
   is set when a held app is installed (`UpdateHelper.markTested`, and it only ever rises, so
   restoring the old version from a backup keeps the newer version marked) or by the row's "Skip".
   The Updates screen derives the row state from it: offered version == tested → *skipped*;
@@ -148,14 +151,36 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
   know it.
 - **The app's own language is `MiseLanguage`** (`app_language` in the `mise_ui` prefs). It works by
   wrapping the base context of `AuroraApp` and of every activity — **a new activity needs the same
-  `attachBaseContext` override**. `Locale.getDefault()` is left alone on purpose: sign-in and Play
-  requests read it. The picker lists Japanese, English and the languages at four fifths or more
+  `attachBaseContext` override**. It also tells the system (`tellSystem` sets
+  `LocaleManager.applicationLocales`), and that **does replace `Locale.getDefault()` in the
+  process** with the bare app language, which has no country. So nothing that talks to Play may
+  read `Locale.getDefault()` for a region — see the store region below. The picker lists Japanese, English and the languages at four fifths or more
   of upstream's strings — the hand-written `res/xml/locales_config.xml`, read by the picker and
   by the system alike (`generateLocaleConfig` is off for that); re-measure after a sync. One entry
   per language (`pt`, not `pt-BR`); a new entry also needs its country in `MiseLanguage.COUNTRY` /
   `FLAGS` and its flag from `design/sk_flags.py`. Upstream's own Settings → Languages screen
   governs only the Play language and extra language splits — its `applyAppLanguage()` is a
   no-op here, keep it so on a sync.
+- **The store region is its own setting** (`SpoofProvider`: `chosenRegion`, pref
+  `MISE_STORE_REGION`; empty = automatic). `storeRegion` is the choice, else the Play language's
+  own country, else `systemRegion` — read from `LocaleManagerCompat.getSystemLocales`, the
+  phone's real locale list, never from `Locale.getDefault()`. `SpoofProvider.locale` is the Play
+  language with that region, and every Play client takes it from there. Without a region Google
+  falls back to the country of the network address and search results change (Android Auto
+  vanished from the results that way). The picker is `compose/ui/mise/MiseRegionPicker.kt`
+  (`MiseRegionPill`, `MiseRegionDialog`), shown in the search bar and on Settings → Languages.
+  A change takes effect at once for search; the saved sign-in is renewed on the next start.
+- **Older versions go through `MiseVersions`** (`mise/MiseVersions.kt`) and the Versions pane
+  (`compose/ui/mise/MiseVersionsScreen.kt`), which replaces upstream's `ManualDownloadScreen` in
+  the routing only — upstream's file stays untouched, keep it so on a sync. The table
+  `known_version` (Room v18) collects the versions seen at update checks, installs and on the
+  details page, and travels in the backup inside the ignored-updates category. `probe` asks
+  Play for a version's files before any download. A downgrade in place needs root: the Root
+  installer, or Shizuku whose server runs as uid 0 — only then do `RootInstaller` /
+  `ShizukuInstaller` add `-d` to `pm install-create`. Shizuku started from adb runs as shell,
+  where the flag is accepted and the install still fails, so every other case goes through the
+  "uninstall first, data will be lost" dialog. `AppDetails(packageName, showVersions = true)`
+  opens the pane directly.
 - **Every row of the UI page takes an icon** (`RowIcon`, 1.25 × the label, floor 18 dp) and
   switches there are `MiseSwitch`, never Material's `Switch`.
 - **The fork's own screens take their text from `mise_strings.xml`** (`values/` and `values-ja/`),
