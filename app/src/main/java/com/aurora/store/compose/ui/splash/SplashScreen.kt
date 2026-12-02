@@ -11,6 +11,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -246,7 +247,16 @@ fun SplashScreen(
                         MaterialTheme.colorScheme.error
                     else -> statusText(authState) to MaterialTheme.colorScheme.onSurfaceVariant
                 }
+                // A failure is retried by tapping its message, so that a first request lost at
+                // start-up never needs a detour through a sign-in page to be sent again.
                 Text(
+                    modifier = if (authState is AuthState.Failed) {
+                        Modifier
+                            .clickable { viewModel.retry() }
+                            .padding(dimensionResource(R.dimen.spacing_medium))
+                    } else {
+                        Modifier
+                    },
                     text = statusText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = statusColor,
