@@ -1,16 +1,31 @@
-# Changelog
+# Changelog — 白い熊 店
 
-This file carries **both** histories. 白い熊 店's own releases are listed below, newest first, each
-naming the upstream release it is built on. Upstream Aurora Store's own history lives in
-[`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it — it is left untouched
-so every upstream sync merges cleanly.
+白い熊 店's own releases, newest first. Each section names our changes under “白い熊 店” and what the
+release newly contains from upstream under “Upstream Aurora Store”. Upstream's own history lives in
+[`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it, and is never touched.
 
-## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+005 — 2026-12-02
+## Unreleased
+
+### 白い熊 店
+
+- **The version code is a plain running number.** It is no longer computed from upstream's version
+  code and the build counter (`77 × 10000 + N`), but kept as `FORK_VERSION_CODE` and raised by one
+  with every build, starting at `770006`. The build counter in the version name can therefore
+  restart at `+000` on every new upstream base without the phone or the self-update feed seeing a
+  downgrade.
+
+### Upstream Aurora Store 4.8.5 (`5bfabd01`)
+
+Nothing new — the same base as `+005`.
+
+## 4.8.5+2026-11-28.08-05.g5bfabd01+005 — 2026-12-02
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
 `+004`; this release is one fix in the fork.
 
-### Start-up
+### 白い熊 店
+
+#### Start-up
 
 - **No more “No network” on a start that is online.** Launched right after being unfrozen, with a
   VPN up, the app lost its very first request — the check of the saved sign-in — to a failed name
@@ -21,13 +36,19 @@ Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) �
   failed check is no longer followed by a silent second request.
 - **The red status line of a failure is tappable** and sends the check again.
 
-## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+004 — 2026-11-30
+### Upstream Aurora Store 4.8.5 (`5bfabd01`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.5+2026-11-28.08-05.g5bfabd01+004 — 2026-11-30
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
 `+001`; this release is fork work only. Builds `+002` and `+003` were test builds and are not
 published.
 
-### Install an older version
+### 白い熊 店
+
+#### Install an older version
 
 - **A “Versions ›” pill on the page of every installed app**, and a “Versions” entry in the menu
   of a row on the Updates screen. It opens the fork's own Versions pane, which replaces
@@ -47,7 +68,7 @@ published.
 - The version history travels in the backup, in the held-updates category. The database moves
   to version 18; the update keeps everything.
 
-### Store region
+#### Store region
 
 - **Fixed: search results came from the wrong country.** Since “App language” was introduced,
   Play requests carried a language without a region, and Google fell back to the country of the
@@ -61,17 +82,51 @@ published.
 - The region applies to every Play request and travels in the settings backup. After a change
   the sign-in is renewed on the next start.
 
-### Not yet checked on the device
+#### Not yet checked on the device
 
 This build was released without a report from the phone.
 
-## 白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+001 — 2026-11-29
+### Upstream Aurora Store 4.8.5 (`5bfabd01`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.5+2026-11-28.08-05.g5bfabd01+001 — 2026-11-29
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — a sync from
 4.8.4 at `3a15ff67`, 158 upstream commits. The build counter restarts at `+001` because upstream's
 own version code moved from 76 to 77.
 
-### From upstream 4.8.5
+### 白い熊 店
+
+#### App language — the picker in its settled form
+
+- **日本語 and English are two full-width pills on top** that never scroll; the one in force has
+  the thick frame.
+- **Under them one framed box scrolls by itself:** “System default” first, then every other
+  listed language by its own name, the current one in a thick pill.
+- **Every pill and row carries a flag** — 32 bundled images, so they look the same on every
+  phone — with the country beneath the name and the tag at the right. A language declared without
+  a country shows its main country (`cs` reads “Česko”, `cs-CZ`); a globe marks “System default”.
+- **The list is re-measured against 4.8.5 and holds 36 languages:** Greek, Galician and Sardinian
+  join. One row per language: Portuguese is Portugal's, and the Brazilian variant is no longer
+  offered — a phone already set to it keeps it until another language is picked.
+- Upstream's new Languages screen does **not** change the app's own language here: that stays
+  with “App language” on the 白い熊 店 UI page.
+
+#### Fork work carried over the sync
+
+- **Held apps keep their “tested” marks.** Upstream took the database versions 14 to 16 that the
+  fork's mark had used; the mark is now version 17, and the update keeps every held app and mark.
+- The fix for the microG consent loop on a removed device account is ported onto upstream's
+  rewritten sign-in.
+- Upstream's new strings are de-branded in every language, and all 37 have their Japanese.
+- Upstream's two new permission dialogs take the house buttons and frame.
+
+#### Not yet checked on the device
+
+This build was released without a report from the phone.
+
+### Upstream Aurora Store 4.8.4 → 4.8.5 (`3a15ff67..5bfabd01`)
 
 - **Smaller updates:** updates are downloaded as Google Play binary patches, and each update shows
   its patch size.
@@ -95,40 +150,14 @@ own version code moved from 76 to 77.
   certificates are refreshed.
 - Translation updates in 87 commits; AGP 9.5.3, Kotlin 2.4.21, Gradle 9.6.0.
 
-### App language — the picker in its settled form
-
-- **日本語 and English are two full-width pills on top** that never scroll; the one in force has
-  the thick frame.
-- **Under them one framed box scrolls by itself:** “System default” first, then every other
-  listed language by its own name, the current one in a thick pill.
-- **Every pill and row carries a flag** — 32 bundled images, so they look the same on every
-  phone — with the country beneath the name and the tag at the right. A language declared without
-  a country shows its main country (`cs` reads “Česko”, `cs-CZ`); a globe marks “System default”.
-- **The list is re-measured against 4.8.5 and holds 36 languages:** Greek, Galician and Sardinian
-  join. One row per language: Portuguese is Portugal's, and the Brazilian variant is no longer
-  offered — a phone already set to it keeps it until another language is picked.
-- Upstream's new Languages screen does **not** change the app's own language here: that stays
-  with “App language” on the 白い熊 店 UI page.
-
-### Fork work carried over the sync
-
-- **Held apps keep their “tested” marks.** Upstream took the database versions 14 to 16 that the
-  fork's mark had used; the mark is now version 17, and the update keeps every held app and mark.
-- The fix for the microG consent loop on a removed device account is ported onto upstream's
-  rewritten sign-in.
-- Upstream's new strings are de-branded in every language, and all 37 have their Japanese.
-- Upstream's two new permission dialogs take the house buttons and frame.
-
-### Not yet checked on the device
-
-This build was released without a report from the phone.
-
-## 白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+029 — 2026-11-25
+## 4.8.4+2026-10-02.16-53.g3a15ff67+029 — 2026-11-25
 
 Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — the same base as
 `+028`; this release is fork work only.
 
-### App language
+### 白い熊 店
+
+#### App language
 
 - **The system's per-app language screen offers the same languages as the app's own picker.**
   On Android 13 and later the system listed all 55 languages the package ships, while the picker
@@ -139,12 +168,18 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
   stays in force until another is picked.
 - Below Android 13 nothing visible changes.
 
-## 白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+028 — 2026-11-25
+### Upstream Aurora Store 4.8.4 (`3a15ff67`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+2026-10-02.16-53.g3a15ff67+028 — 2026-11-25
 
 Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — the same base as
 `+025`; this release is fork work only. `+026` and `+027` were test builds and are not released.
 
-### The UI page folds, with an index on top
+### 白い熊 店
+
+#### The UI page folds, with an index on top
 
 - **Every section folds.** A tap on a heading folds or unfolds its rows, with › when folded and ⌄
   when open. Every section starts folded, and each remembers its state.
@@ -155,7 +190,7 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
   the Reset section puts them back.
 - **Order and fold state travel in the export**, with the colours and fonts.
 
-### App language
+#### App language
 
 - **A language for this app alone**, as the first section of the UI page: “Language: …” opens a
   list with *System default*, 日本語, English and the 32 languages in which the app is translated
@@ -166,7 +201,7 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
 - What the store itself shows — app descriptions, the sign-in — still follows the system or the
   spoof settings; only the app's own texts change.
 
-### UI & theming
+#### UI & theming
 
 - **Section icons in seven colours, by what the section is** — the base, controls, words, the
   frame, reaching out, warning, a brief flash — the same icon and colour on a heading and on its
@@ -175,16 +210,22 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
 - **The page's switches are the outlined house switch** — a round outline with a solid dot, never
   filled — and the dot now travels when a switch is flipped, in menus too.
 
-### Japanese
+#### Japanese
 
 - All sixteen new strings are translated; both key sets match.
 
-## 白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+025 — 2026-11-25
+### Upstream Aurora Store 4.8.4 (`3a15ff67`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+2026-10-02.16-53.g3a15ff67+025 — 2026-11-25
 
 Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — the same base as
 `+024`; this release is fork work only.
 
-### Held apps: test a newer version, or skip it
+### 白い熊 店
+
+#### Held apps: test a newer version, or skip it
 
 - **A held app remembers the version that was tested.** Installing the offered update of a held
   app marks that version as tested. Going back to the old version — from a backup, say — keeps the
@@ -200,7 +241,7 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
 - The database moves to version 14 with a migration; the *ignored updates* backup category
   carries the mark, and restores it.
 
-### UI & theming
+#### UI & theming
 
 - **Every popup menu is in the house look.** An action row is an outlined pill across the whole
   menu, with its icon inside at the left; a › at the right marks a row that opens a screen, a
@@ -215,7 +256,7 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
 - New colour rows on the UI page: the two held-app marks, the five menu roles and the switch's
   off colour.
 
-### Japanese
+#### Japanese
 
 - **The app is fully translated.** 140 strings that had no Japanese — upstream's newer ones and
   the fork's — are translated, so the Japanese key set matches the default one.
@@ -224,16 +265,37 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — th
   literals; they now come from resources, each with its Japanese (109 strings).
 - The category names the automation contract reports now follow the phone's language.
 
-### Fixes & behaviour
+#### Fixes & behaviour
 
 - Three English texts no longer say “folder” where a directory is meant.
 
-## 白い熊 店 4.8.4+2026-10-02.16-53.g3a15ff67+024 — 2026-10-22
+### Upstream Aurora Store 4.8.4 (`3a15ff67`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+2026-10-02.16-53.g3a15ff67+024 — 2026-10-22
 
 Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — synced from
 `4b717c67`, 113 upstream commits.
 
-### New from upstream
+### 白い熊 店
+
+#### Fork changes in this sync
+
+- **Our mark in notifications.** Upstream switched every notification icon to Aurora's own mark;
+  ours shows the 白い熊 店 basket instead.
+- **The update check's ignore-rule fix is now upstream's own.** Upstream fixed the same hole the
+  hold had closed in `+020`, so ours was dropped in favour of theirs; the hold toggle is unchanged.
+- **Shizuku detection is upstream's**, which finds our renamed Shizuku build by itself, so the
+  fork's own name list is gone.
+- **The new notification centre and storage dialog use the house buttons.**
+- **New translations de-branded again:** app-name strings in Catalan, Filipino, Italian, Japanese,
+  Lao, Latvian, Serbian and Swedish say 白い熊 店; the Filipino locale drops the About links and
+  donation strings, like every other locale.
+- **Fixed:** the English About text called 白い熊 店 “a fork of 白い熊 店”; it names Aurora Store
+  again.
+
+### Upstream Aurora Store 4.8.4 (`4b717c67..3a15ff67`)
 
 - **Installs stalled on a missed system prompt are recovered.** A download whose install prompt
   never appeared used to sit on “Installing” forever; it now waits as “Waiting for confirmation”
@@ -252,29 +314,16 @@ Built on Aurora Store 4.8.4, upstream `master` at `3a15ff67` (2026-10-02) — sy
   twice no longer crashes.
 - 89 Weblate translation updates, a new Filipino locale, and REUSE licence headers across the tree.
 
-### Fork changes in this sync
-
-- **Our mark in notifications.** Upstream switched every notification icon to Aurora's own mark;
-  ours shows the 白い熊 店 basket instead.
-- **The update check's ignore-rule fix is now upstream's own.** Upstream fixed the same hole the
-  hold had closed in `+020`, so ours was dropped in favour of theirs; the hold toggle is unchanged.
-- **Shizuku detection is upstream's**, which finds our renamed Shizuku build by itself, so the
-  fork's own name list is gone.
-- **The new notification centre and storage dialog use the house buttons.**
-- **New translations de-branded again:** app-name strings in Catalan, Filipino, Italian, Japanese,
-  Lao, Latvian, Serbian and Swedish say 白い熊 店; the Filipino locale drops the About links and
-  donation strings, like every other locale.
-- **Fixed:** the English About text called 白い熊 店 “a fork of 白い熊 店”; it names Aurora Store
-  again.
-
-## 白い熊 店 4.8.4+2026-08-02.08-09.g4b717c67+023 — 2026-10-22
+## 4.8.4+2026-08-02.08-09.g4b717c67+023 — 2026-10-22
 
 Built on Aurora Store 4.8.4, upstream `master` at `4b717c67` (2026-08-02).
 
 (`+021` and `+022` were intermediate test builds and were never released; everything in them is
 included here.)
 
-### Apps frozen by hiding are checked for updates at last
+### 白い熊 店
+
+#### Apps frozen by hiding are checked for updates at last
 
 - **A hidden app did not exist for 白い熊 店.** An app frozen by hiding it — what device-owner
   freezers do — is still installed and still updatable, but Android reports it only to a lookup
@@ -287,7 +336,7 @@ included here.)
   switch covers it. With that switch off, suspended apps are now excluded too, as its description
   always said; the description now names hidden apps.
 
-### The version now names the upstream base
+#### The version now names the upstream base
 
 - **New version format:** `<upstream>+<base date>.<HH-MM>.g<base sha>+<build>`, e.g.
   `4.8.4+2026-08-02.08-09.g4b717c67+023`. Aurora tags a release only every few months, so `4.8.4` alone said
@@ -297,11 +346,17 @@ included here.)
   version code moves, so a sync build always installs over the previous one and is offered by the
   self-update feed — no more version-code downgrades.
 
-## 白い熊 店 4.8.4+020 — 2026-10-22
+### Upstream Aurora Store 4.8.4 (`4b717c67`)
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+020 — 2026-10-22
 
 Built on Aurora Store 4.8.4.
 
-### Hold an app at its installed version
+### 白い熊 店
+
+#### Hold an app at its installed version
 
 - **A “Hold at current version” toggle in the app page's ⋯ menu.** It can be set on any installed
   app, whether or not an update is pending, and cleared from the same place at any time.
@@ -314,21 +369,27 @@ Built on Aurora Store 4.8.4.
 - **A manual Update from the held app's own page still works** — that is a deliberate per-app
   choice, not a batch.
 
-### The background update check now honours ignore rules
+#### The background update check now honours ignore rules
 
 - **Ignored updates were only hidden from the screen.** The periodic check still notified them
   and, in check-and-install mode, downloaded and installed them — so neither “Ignore all updates”
   nor “Skip version” held against the background run. Both now do; the updates are still recorded,
   so the *Ignored* section keeps showing what is available.
 
-## 白い熊 店 4.8.4+019 — 2026-09-05
+### Upstream Aurora Store 4.8.4
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+019 — 2026-09-05
 
 Built on Aurora Store 4.8.4.
 
 Answers a refused foreground start instead of dying on it. (`+018` was an intermediate delivery
 during the same fix round and was never released; everything in it is included here.)
 
-### The automation path no longer crashes when it is started cold
+### 白い熊 店
+
+#### The automation path no longer crashes when it is started cold
 
 - **A broadcast and a provider `call()` are both background starts on Android 12 and up**, so every
   foreground start in the automation path can be refused with
@@ -347,7 +408,7 @@ during the same fix round and was never released; everything in it is included h
   out its full timeout and report "no response" — indistinguishable from an app that never
   implemented the contract. Every site now replies.
 
-### How the refusal is reported
+#### How the refusal is reported
 
 - **All four sites route through one decision.** Four copies of a two-branch rule is how the
   branches drift apart, which is the same reason the automation gate lives in a single `refuse()`.
@@ -367,7 +428,11 @@ during the same fix round and was never released; everything in it is included h
 still refused; the app now reports why instead of disappearing. Granting the app an exemption from
 battery optimisation is what actually lets a cold export run.
 
-## 白い熊 店 4.8.4+017 — 2026-09-04
+### Upstream Aurora Store 4.8.4
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+017 — 2026-09-04
 
 Built on Aurora Store 4.8.4.
 
@@ -375,7 +440,9 @@ The 保存復元 automation contract moves to **v2**: the token becomes optional
 added through which 白い熊 応用管理 can back this app up *with its data* and put that data back on a
 phone that has just been wiped.
 
-### The gate — a switch that is on, and a token that is off
+### 白い熊 店
+
+#### The gate — a switch that is on, and a token that is off
 
 - **`automation_enabled` now defaults to on, and a new 「Use authorization token?」 defaults to off.**
   v1 shipped the app closed and required a 48-character secret pasted from these settings into the
@@ -391,7 +458,7 @@ phone that has just been wiped.
   generated in that case. A secret sitting under an off switch invites being pasted somewhere it
   will do nothing.
 
-### The data door
+#### The data door
 
 - **A `ContentProvider` answering `describe`, `export`, `import` and `cancel`.** A broadcast cannot
   say who sent it, and the caller supplies the destination the export is written into — so the
@@ -415,7 +482,7 @@ phone that has just been wiped.
   Identity is checked before the method is dispatched, so an unrecognised caller cannot even learn
   which methods exist.
 
-### What a backup does and does not carry
+#### What a backup does and does not carry
 
 - **The Google account is still excluded — and `describe` now says so verbatim**, so 応用管理 can
   render it on the backup row instead of leaving it to be assumed. A restored install comes back
@@ -424,7 +491,7 @@ phone that has just been wiped.
   table manufactures a session the app cannot use — the failure this fork already had to fix in
   4.8.4+013 — so the filter is load-bearing on import, not merely tidy on export.
 
-### Fixes and hardening in the new code
+#### Fixes and hardening in the new code
 
 - **`startForeground()` now runs before every early return in the data service.** Once
   `startForegroundService()` has been called the platform requires it whatever the service then
@@ -446,11 +513,17 @@ phone that has just been wiped.
   `setPackage()` fails silently on Android 11+, and package visibility also filters the very lookups
   the caller check depends on.
 
-## 白い熊 店 4.8.4+014 — 2026-08-27
+### Upstream Aurora Store 4.8.4
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+014 — 2026-08-27
 
 Built on Aurora Store 4.8.4.
 
-### Fixes
+### 白い熊 店
+
+#### Fixes
 
 - **An unbreakable microG consent dialog when the device account is gone.** A Google session minted
   through microG's `AccountManager` was replayed at every launch with the interactive
@@ -468,11 +541,17 @@ Built on Aurora Store 4.8.4.
 - **A blank-token account no longer reports as signed in.** `getLoginToken()` used `&&` where `||`
   was meant.
 
-## 白い熊 店 4.8.4+013 — 2026-08-26
+### Upstream Aurora Store 4.8.4
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+013 — 2026-08-26
 
 Built on Aurora Store 4.8.4.
 
-### Fixes
+### 白い熊 店
+
+#### Fixes
 
 - **Every app page failing with "Attempt to invoke virtual method … getClass() on a null object
   reference".** The null is `deviceInfoProvider` on the `AuthData("BOGUS")` placeholder session, and
@@ -487,12 +566,18 @@ Built on Aurora Store 4.8.4.
   `accounts` table is deliberately excluded to keep out. They are filtered on import as well as
   export, so an archive written before this build cannot wedge a working install.
 
-## 白い熊 店 4.8.4+012 — 2026-08-25
+### Upstream Aurora Store 4.8.4
+
+Nothing new — the same base as the release before.
+
+## 4.8.4+012 — 2026-08-25
 
 Built on Aurora Store 4.8.4. First release with the fork README and the self-update feed pointing at
 this repository.
 
-### The fork, in full
+### 白い熊 店
+
+#### The fork, in full
 
 Everything 白い熊 店 adds on top of stock Aurora Store — the 白い熊 店 UI page and its live-repaint
 theming, updates for frozen apps, the category backup ZIP and the 保存復元 automation contract,
@@ -500,3 +585,7 @@ house-styled buttons, dividers, sheets, dialogs and toasts, our own account pick
 own package name, the black-yellow icon and full de-branding across 53 locales, the self-update feed,
 and the fork's packaging and build — is described in the
 [release notes](https://github.com/ShiroiKuma0/shiroikuma-mise/releases/tag/4.8.4+012).
+
+### Upstream Aurora Store 4.8.4
+
+The base the fork starts from; upstream's notes for it are in [`CHANGELOG`](CHANGELOG).
