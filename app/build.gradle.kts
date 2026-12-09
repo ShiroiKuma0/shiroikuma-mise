@@ -29,12 +29,15 @@ val lastCommitTimestamp = providers.exec {
     commandLine("git", "log", "-1", "--format=%ct")
 }.standardOutput.asText.map { it.trim() }
 
-// --- shiroikuma-mise fork: per-build version tail (see gradle.properties + the build-apk skill) ---
-// N = BUILD_NUMBER from gradle.properties, bumped after every successful build by `buildFork`.
-// It runs on across upstream syncs and resets to 1 only when upstream's own versionCode moves —
-// resetting on a mere repin would send versionCode backwards. Zero-padded to three digits in the
-// NAME only, so that +002 sorts before +010; versionCode keeps the plain integer.
-val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 1
+// --- shiroikuma-mise fork: per-build version tail (see gradle.properties) ---
+// N = BUILD_NUMBER from gradle.properties, raised after every successful build by `buildFork`.
+// It restarts at 0 (+000) on every new upstream pin and rises by one per build within a pin.
+// Zero-padded to three digits in the name, so that +002 sorts before +010.
+// The version code is FORK_VERSION_CODE: a plain number, one higher with every build, never
+// reset and not computed from anything, so a counter restart can never look like a downgrade.
+val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 0
+val forkVersionCodeProperty = (project.findProperty("FORK_VERSION_CODE") as String?)?.trim()?.toIntOrNull()
+    ?: throw GradleException("FORK_VERSION_CODE is missing from gradle.properties")
 val paddedBuildNumber = forkBuildNumber.toString().padStart(3, '0')
 
 // `providers.exec`, not a raw ProcessBuilder: the configuration cache refuses a process started at
@@ -134,10 +137,10 @@ configure<ApplicationExtension> {
         // --- shiroikuma fork: our version derives from upstream's two literals directly above ---
         // versionName = "<upstream name>+<base date>.<HH-MM>.g<base sha>+<NNN>"
         //               e.g. 4.8.4+2026-08-02.08-09.g4b717c67+021
-        // versionCode = <upstream code> * 10000 + N  e.g. 76 * 10000 + 21 = 760021
-        // so a new upstream line always outranks every build of the previous one.
+        // versionCode = FORK_VERSION_CODE from gradle.properties — a plain number, one higher
+        //               with every build, independent of upstream's code.
         // NEVER hand-edit the two upstream literals: they update themselves on rebase.
-        forkVersionCode = versionCode!! * 10000 + forkBuildNumber
+        forkVersionCode = forkVersionCodeProperty
         forkVersionName = "$versionName$upstreamPin+$paddedBuildNumber"
         versionCode = forkVersionCode
         versionName = forkVersionName
@@ -362,7 +365,7 @@ base {
 
 tasks.register("buildFork") {
     group = "build"
-    description = "Build the signed vanilla release APK, copy it to ~/tmp, and bump BUILD_NUMBER."
+    description = "Build the signed vanilla release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE."
     dependsOn("assembleVanillaRelease")
 
     // Configuration-cache-safe: capture every project-derived value HERE (configuration time).
@@ -386,14 +389,14 @@ tasks.register("buildFork") {
         println("[1;36m>>> ${targetFile.absolutePath}[0m")
         println("[1;36m>>> versionCode $builtVersionCode[0m")
 
-        // Auto-increment BUILD_NUMBER for the next build.
+        // Raise BUILD_NUMBER and FORK_VERSION_CODE for the next build.
         val nextBuildNumber = currentBuildNumber + 1
+        val nextVersionCode = builtVersionCode + 1
         propsFile.writeText(
-            propsFile.readText().replace(
-                "BUILD_NUMBER=$currentBuildNumber",
-                "BUILD_NUMBER=$nextBuildNumber"
-            )
+            propsFile.readText()
+                .replace("BUILD_NUMBER=$currentBuildNumber", "BUILD_NUMBER=$nextBuildNumber")
+                .replace("FORK_VERSION_CODE=$builtVersionCode", "FORK_VERSION_CODE=$nextVersionCode")
         )
-        println("[1;36m>>> BUILD_NUMBER bumped to $nextBuildNumber[0m")
+        println("[1;36m>>> BUILD_NUMBER raised to $nextBuildNumber, FORK_VERSION_CODE to $nextVersionCode[0m")
     }
 }
