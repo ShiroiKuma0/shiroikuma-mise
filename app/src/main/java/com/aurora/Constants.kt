@@ -25,7 +25,7 @@ object Constants {
     const val SHARE_URL = "https://play.google.com/store/apps/details?id="
 
     // Self-update feed: our own updates.json on the fork's `custom` branch, refreshed by
-    // /publish-version on every release. Schema = SelfUpdate (version_code decides newness).
+    // the release skill on every release. Schema = SelfUpdate (version_code decides newness).
     const val UPDATE_URL_VANILLA =
         "https://raw.githubusercontent.com/ShiroiKuma0/shiroikuma-mise/custom/updates.json"
     const val UPDATE_URL_NIGHTLY = UPDATE_URL_VANILLA
