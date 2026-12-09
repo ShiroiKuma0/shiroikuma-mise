@@ -18,7 +18,10 @@ composeBom = "2026.06.01"
 composeMaterial = "1.5.0-alpha24"
 core = "1.19.1"
 espresso = "3.7.0"
-gplayapi = "4.0.0"
+# shiroikuma fork: upstream's library at an unreleased commit, built by JitPack — 4.0.0 shows the
+# EEA merchant of record ("Google Commerce Ltd") as every app's developer. Back to upstream's
+# line as soon as upstream names a release above 4.0.0 here.
+gplayapi = "d6e46f04"
 hilt = "2.60.1"
 junit = "4.13.2"
 kotlin = "2.4.21"
@@ -73,7 +76,7 @@ androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-man
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
-auroraoss-gplayapi = { module = "com.auroraoss:gplayapi", version.ref = "gplayapi" }
+auroraoss-gplayapi = { module = "com.gitlab.AuroraOSS:gplayapi", version.ref = "gplayapi" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-kt = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-network = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
