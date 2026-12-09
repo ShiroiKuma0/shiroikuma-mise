@@ -8,6 +8,16 @@ release newly contains from upstream under “Upstream Aurora Store”. Upstream
 
 ### 白い熊 店
 
+### Upstream Aurora Store
+
+## 4.8.5+2026-11-28.08-05.g5bfabd01+007 — 2026-12-09
+
+Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
+`+005`, with upstream's Play library taken ahead of its release. Build `+006` was a test build of
+the new numbering and is not published.
+
+### 白い熊 店
+
 - **The version code is a plain running number.** It is no longer computed from upstream's version
   code and the build counter (`77 × 10000 + N`), but kept as `FORK_VERSION_CODE` and raised by one
   with every build, starting at `770006`. The build counter in the version name can therefore
@@ -16,7 +26,16 @@ release newly contains from upstream under “Upstream Aurora Store”. Upstream
 
 ### Upstream Aurora Store 4.8.5 (`5bfabd01`)
 
-Nothing new — the same base as `+005`.
+The app's base is the same as in `+005`. The Play library is taken ahead of its release, at
+upstream's commit `d6e46f04` (2026-12-03) instead of 4.0.0:
+
+- **Apps show their real developer again.** For accounts in the European Economic Area every
+  app named “Google Commerce Ltd”, the merchant of record, as its developer — in the Updates
+  list, on the details page and in “More by”. The tap on the name leads to the developer's apps
+  again.
+- **Categories that showed no apps, or the wrong ones, are filled** — Android Auto, Dating,
+  Medical, Libraries & Demo, Casino.
+- Five more device profiles to spoof (Googlebook laptops).
 
 ## 4.8.5+2026-11-28.08-05.g5bfabd01+005 — 2026-12-02
 
