@@ -20,6 +20,8 @@ dependencyResolutionManagement {
         maven("https://jitpack.io/") {
             content {
                 includeModule("com.github.topjohnwu.libsu", "core")
+                // shiroikuma fork: the Play library at a pinned commit (see libs.versions.toml)
+                includeModule("com.gitlab.AuroraOSS", "gplayapi")
             }
         }
         // Only included in huawei variants
