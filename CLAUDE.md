@@ -7,14 +7,12 @@ Renamed to `shiroikuma.mise` / **白い熊 店** so it installs side-by-side wit
 This repo (`ShiroiKuma0/shiroikuma-mise`) is a fork. We track upstream on `master` and layer our
 customizations on `custom`.
 
-## Read this first
+## Sync, commit and release
 
-Before any work, read **`.claude/skills/build-apk/SKILL.md`** (canonical build + delivery) and
-**`.claude/skills/upstream-new-version/SKILL.md`** (upstream sync + rebase, with the mandatory
-proceed-gated upstream-changes table). Publishing a release uses the **global** `/publish-version`
-skill — this repo has no local copy.
+Sync, commit and release are the global skills “up”, “c” and “p”, with this repository's sheet
+`~/.claude/skills/up/repos/shiroikuma-mise.md`. There are no local skills here.
 
-## Fork workflow — READ THIS FIRST
+## Fork workflow
 
 ### Git remotes & branches
 
@@ -22,8 +20,6 @@ skill — this repo has no local copy.
 - `upstream` → `https://gitlab.com/AuroraOSS/AuroraStore` (fetch only; its push URL is `DISABLED`).
 - `master` — mirrors `upstream/master`, **fast-forward only**, no fork work.
 - `custom` — all our work, and the GitHub default branch so the repo page lands on the fork.
-- `dev` — a one-time snapshot of upstream's `dev` branch, pushed when the fork was created. We do
-  **not** keep it in sync; it exists only so the mirror is complete.
 
 **Upstream is GitLab, not GitHub.** `github.com/whyorean/AuroraStore` is a mirror of the GitLab repo
 (identical `master`/`dev`, but it also carries ~28 stale topic branches, GitHub issues are disabled,
@@ -45,7 +41,7 @@ there, and CI is `.gitlab-ci.yml`. Always fetch from GitLab.
 | namespace (R/BuildConfig pkg) | `com.aurora.store` (**never rename**) | `app/build.gradle.kts` |
 | App label | `白い熊 店` | `app_name` in `app/src/main/res/values/strings.xml` |
 | App icon | black-yellow traced basket + triangle (yellow `#FFFF00` line-art on black) | `drawable/ic_launcher_foreground.xml`, `drawable-v24/…`, `drawable/ic_launcher_monochrome.xml`, `values/colors.xml` → `ic_launcher_background`, `mipmap-*/ic_launcher*.png`, `app/src/main/ic_launcher-playstore.png` |
-| Version tail | `versionName = "<upstream>+NNN"`, `versionCode = <upstream code>*10000+N` | `app/build.gradle.kts` fork blocks |
+| Version | `versionName = "<upstream><pin>+NNN"` (`BUILD_NUMBER`), `versionCode = FORK_VERSION_CODE` | `app/build.gradle.kts` fork blocks, `gradle.properties` |
 | Signing | gitignored `signing.properties` → `~/.android-keystores/shiroikuma-mise.jks` (alias `mise`) | upstream's own `signingConfigs` block |
 | De-branding | our name + our GitHub links everywhere user-visible | About / Welcome / Help screens, `values*/strings.xml`, `arrays.xml`, `Constants.kt` |
 | Self-update feed | our `updates.json` on `raw.githubusercontent.com` | `Constants.kt`, `updates.json` |
@@ -53,26 +49,24 @@ there, and CI is `.gitlab-ci.yml`. Always fetch from GitLab.
 ### Versioning & APK naming
 
 - The upstream base lives in `app/build.gradle.kts` `defaultConfig` as upstream's own
-  `versionCode = 76` / `versionName = "4.8.4"` literals. Our fork lines sit **immediately after**
-  them and multiply/append, so a rebase brings the new base in automatically.
-  **Never hand-edit those two literals.**
-- `BUILD_NUMBER` (in `gradle.properties`) is our per-build `N`:
-  `versionName = "<upstream name>+<base date>.<HH-MM>.g<base sha>+<N zero-padded to 3>"`
-  (e.g. `4.8.4+2026-08-02.08-09.g4b717c67+021`),
-  `versionCode = <upstream code> * 10000 + N` (plain integer, e.g. `760021`).
+  `versionCode` / `versionName` literals. Our fork lines sit **immediately after** them, so a
+  rebase brings the new base in automatically. **Never hand-edit those two literals.**
+- `BUILD_NUMBER` (in `gradle.properties`) is the counter in the name:
+  `versionName = "<upstream name>+<base date>.<HH-MM>.g<base sha>+<N zero-padded to 3>"`.
   The pin is the UTC committer time and first 8 chars of `git merge-base HEAD master` — the
-  upstream commit our patches sit on — so it moves only on a sync.
-  The `buildFork` task bumps `BUILD_NUMBER` after every successful build. It is **not** reset on a
-  sync — only when upstream's own `versionCode` literal moves. Resetting on a mere repin would send
-  `versionCode` backwards, and the phone would refuse every sync build as a downgrade.
+  upstream commit our patches sit on — so it moves only on a sync. The counter restarts at
+  `+000` on every new pin.
+- `FORK_VERSION_CODE` (in `gradle.properties`) **is** the `versionCode`: a plain number, one
+  higher with every build, never reset and not computed from anything.
+- Both keys name the NEXT build; the `buildFork` task raises both after every successful build.
 - APK: `shiroikuma-mise_<versionName>.apk`, copied to `~/tmp/`. **No ABI suffix** — the app has no
-  native code, so the APK is universal. The versionName contains no `_`, so the
-  `shiroikuma-mise_*.apk` globs in `/adb-push`, `/scp` and `/publish-version` still resolve.
+  native code, so the APK is universal.
+- Our changelog is `CHANGELOG-shiroikuma.md`; upstream's own `CHANGELOG` is never touched.
 
 ### Build commands
 
 ```bash
-# Our build: signed release → ~/tmp + bump BUILD_NUMBER (use this)
+# Our build: signed release → ~/tmp, raises BUILD_NUMBER and FORK_VERSION_CODE (use this)
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew buildFork < /dev/null
 # Release APK only (no copy / no bump)
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :app:assembleVanillaRelease
@@ -81,17 +75,13 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :app:assembleVanillaRelea
 We ship the **`vanilla`** flavor (upstream's default). The `huawei` and `preload` flavors and the
 `nightly` build type are upstream's — we don't build or ship them.
 
-### Releasing
+### The self-update feed
 
-Releases go through the global `/publish-version` skill (tag = the full versionName, pin included,
-e.g. `4.8.4+2026-08-02.08-09.g4b717c67+021`; APK attached).
-**One extra step this repo needs:** refresh `updates.json` at the repo root and commit it to `custom`
-before/with the release. That file *is* our self-update feed — the app fetches it from
+`updates.json` at the repo root *is* our self-update feed — the app fetches it from
 `raw.githubusercontent.com/ShiroiKuma0/shiroikuma-mise/custom/updates.json` and offers the build in
 the Updates tab when its `version_code` exceeds the installed one. Its schema is
-`app/src/main/java/com/aurora/store/data/model/SelfUpdate.kt` (all values are JSON **strings**):
-`version_name`, `version_code`, `download_url` (the release asset URL), `size`, `sha256`,
-`changelog`, `updated_on`, `timestamp`. A stale `updates.json` means the app never sees the release.
+`app/src/main/java/com/aurora/store/data/model/SelfUpdate.kt` (all values are JSON **strings**).
+A stale `updates.json` means the app never sees the release; when it is refreshed is in the sheet.
 
 ### Toolchain
 
@@ -194,7 +184,7 @@ the Updates tab when its `version_code` exceeds the installed one. Its schema is
   The `accounts` Room table is excluded from backups too — it holds live Google auth tokens.
 - **Blacklist and spoof are NOT Room-backed**; they are in the default SharedPreferences, so the
   `settings` category already carries them.
-- **`/publish-version` must also refresh `updates.json`** — see "Releasing" above.
+- **A release must also refresh `updates.json`** — see "The self-update feed" above.
 
 ## Architecture (upstream Aurora Store)
 
@@ -218,10 +208,6 @@ on. Leave it (and the `auroraoss.com`/`gitlab.com` certificate pins in `OkHttpCl
 
 - **Build proactively** after any coherent code change — never ask "shall I build?" — and deliver via
   the global `/after-build` skill. Delivery goes to exactly ONE target.
-- **Never commit/push unprompted.** Wait for 白い熊's explicit "Push". `custom` is rebased on every
-  upstream sync, so it pushes with `git push --force-with-lease origin custom`.
-- **`/upstream-new-version` must show the proceed-gated upstream-changes table before rebasing.**
-  This is a standing requirement, not a nicety — see the skill.
 - **Never rename the `com.aurora.store` namespace.** Only `applicationId` differs; renaming would
   make every rebase a mass-conflict.
 - `signing.properties`, `*.jks` and `local.properties` are gitignored — never commit them.
