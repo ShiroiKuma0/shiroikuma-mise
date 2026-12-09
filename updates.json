@@ -1,13 +1,13 @@
 {
-  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+005",
-  "version_code": "770005",
-  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+005/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+005.apk",
+  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+007",
+  "version_code": "770007",
+  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+007/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+007.apk",
   "icon_url": "",
-  "sha1": "1eafb0f3758b4a9fcd849358298b5f1878bce460",
-  "sha256": "8d8c11d23f91edb4878993793000ee1a407390b0474d13d6410f9486041722fd",
-  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+005\n• No more “No network” on a start that is online: the check of the saved sign-in is repeated when the first request fails\n• The red status line of a failure is tappable and retries",
-  "size": "9933394",
-  "last_commit": "4c43dbe479da8c50989a2c78503ee25ad9ad0697",
-  "updated_on": "12月 02, 2026",
-  "timestamp": "1796208915"
+  "sha1": "503f2bf01cf52456be3ac3141e0ed19292288bec",
+  "sha256": "3aa5a6575e84a8187e5242a5a84aa125a2750726d555166e2ccf40d61937da43",
+  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+007\n• Apps show their real developer again, not “Google Commerce Ltd”, and the tap on the name leads to the developer's apps\n• Categories that showed no apps are filled (Android Auto, Dating, Medical, …)\n• The version code is a plain running number",
+  "size": "9951161",
+  "last_commit": "a34898a6d251364f2af200eef407cfc766a59ddf",
+  "updated_on": "12月 09, 2026",
+  "timestamp": "1796840059"
 }
