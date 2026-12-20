@@ -4,9 +4,15 @@
 release newly contains from upstream under “Upstream Aurora Store”. Upstream's own history lives in
 [`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it, and is never touched.
 
-## Unreleased
+## 4.8.5+2026-11-28.08-05.g5bfabd01+011 — 2026-12-20
+
+Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
+`+007`; this release is fork work only. Builds `+008` to `+010` were test builds and are not
+published.
 
 ### 白い熊 店
+
+#### Search
 
 - **The split bar of 白い熊 GNU Jami between the search results and the app.** On a wide screen
   the two panes now meet at a thin accent line with a handle halfway down, instead of a dark gap.
@@ -21,6 +27,9 @@ release newly contains from upstream under “Upstream Aurora Store”. Upstream
   newest first (at most 50, each once). Typing shows the matching ones above Play's suggestions. A
   tap runs a search again, its ✕ forgets that one, and “Clear search history” under the list
   forgets them all, after asking. The history travels in the backup with the settings.
+
+#### Filters
+
 - **One filter look on every narrowed list** (the black-yellow skill's “Filters”): Installed apps,
   the blacklist manager, Downloads and Search. The sort and filter sheets are gone; filtering is
   live, without an Apply.
@@ -48,7 +57,9 @@ release newly contains from upstream under “Upstream Aurora Store”. Upstream
     measures: the frames, the glow, the share bar's height and dimming, the badge, the chips and
     the fold-under's corners.
 
-### Upstream Aurora Store
+### Upstream Aurora Store 4.8.5 (`5bfabd01`)
+
+Nothing new — the same base as the release before.
 
 ## 4.8.5+2026-11-28.08-05.g5bfabd01+007 — 2026-12-09
 

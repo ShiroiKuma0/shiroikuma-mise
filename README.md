@@ -6,11 +6,11 @@
 
 **A Google Play client that looks like the rest of the house — and updates the apps you froze.**
 
-A fork of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) with **major additions**: a full black-yellow theming page with live previews, updates for frozen apps, a category-based backup whose data can be backed up and restored on a wiped phone, and an in-app account picker.
+A fork of [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) with **major additions**: a full black-yellow theming page with live previews, updates for frozen apps, one filter look on every list, a search history, a category-based backup whose data can be backed up and restored on a wiped phone, and an in-app account picker.
 
 Installs **side-by-side** with Aurora Store (app id `shiroikuma.mise`).
 
-**📥 Latest release: [`4.8.5+2026-11-28.08-05.g5bfabd01+007`](https://github.com/ShiroiKuma0/shiroikuma-mise/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-mise/releases)
+**📥 Latest release: [`4.8.5+2026-11-28.08-05.g5bfabd01+011`](https://github.com/ShiroiKuma0/shiroikuma-mise/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-mise/releases)
 
 </div>
 
@@ -53,6 +53,14 @@ When an update breaks an app, go back. Every installed app has a **Versions ›*
 ## 🌍 Choose the store's region
 
 A pill in the search bar shows which country's Play store is being asked, and changes it: “Automatic” follows the phone, or pick any country. The same pill sits on Settings → Languages.
+
+---
+
+## 🔎 Filters you can see, and a search that remembers
+
+Installed apps, the blacklist manager, Downloads and Search share one filter look: a search field always at the top with the count inside it, a share bar of the states (user / system apps; installed, downloaded, running, failed downloads) where a tap chooses one, and a row that shows only what is on, with 族 for 白い熊's own apps. The full filters fold out in place under the row — no sheet, no Apply — and every chip can be dragged into another order or pinned into the row.
+
+Search keeps its history, ready under the empty field, and on a wide screen the results and the app meet at the split bar of 白い熊 GNU Jami: drag it anywhere, or tap its handle to fold the results away and back.
 
 ---
 
