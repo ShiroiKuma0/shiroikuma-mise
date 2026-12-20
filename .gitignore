@@ -62,3 +62,6 @@ keystore.properties
 # ...but the agent files DO belong in the repo (only the local settings stay out)
 !.claude/
 .claude/settings.local.json
+
+# Fork: work files kept with the project, never committed
+.scratch/
