@@ -4,6 +4,35 @@
 release newly contains from upstream under “Upstream Aurora Store”. Upstream's own history lives in
 [`CHANGELOG`](CHANGELOG) beside this file, exactly as upstream maintains it, and is never touched.
 
+## 4.8.6+2026-12-16.19-53.g425156ec+000 — 2026-12-20
+
+Built on **Aurora Store 4.8.6**, upstream `master` at `425156ec` (2026-12-17, the `4.8.6` tag).
+
+### 白い熊 店
+
+- **The Play library is upstream’s again.** gplayapi 4.0.1 contains the fix our pin to the
+  unreleased commit `d6e46f04` was for (the EEA merchant of record “Google Commerce Ltd” shown as
+  every app’s developer), so the library comes from upstream’s release again, not from JitPack.
+- **All-files access stays declared.** Upstream no longer asks for it; 白い熊 店 keeps it in the
+  manifest for the automation receiver’s `path` override, which 自由作業盤 uses. It is granted in
+  the system settings, and the export answers `ERROR:no-storage-access` while it is not.
+- Japanese for upstream’s new strings (in-app purchases, release date); Croatian and Albanian
+  strings that newly named Aurora now name 白い熊 店.
+
+### Upstream Aurora Store 4.8.6 (`5bfabd01..425156ec`)
+
+- Fix app details and library failing to load after a Play change
+- Install apps silently through Dhizuku
+- No longer asks for all files access
+- Fix updates for games with OBB files, also in the background
+- Fix a crash when leaving the app from an expanded list
+- Show in-app purchases and release date on details again
+- Load Plexus compatibility ratings on newer devices again
+- Translation updates
+
+Also in the range: a cancelled install is no longer reported as an error; stream carousels show
+their cluster subtitles again; a new certificate pin for GitLab’s Sectigo root.
+
 ## 4.8.5+2026-11-28.08-05.g5bfabd01+011 — 2026-12-20
 
 Built on **Aurora Store 4.8.5**, upstream `master` at `5bfabd01` (2026-11-28) — the same base as
