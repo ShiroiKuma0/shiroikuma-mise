@@ -1,13 +1,13 @@
 {
-  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+011",
-  "version_code": "770011",
-  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+011/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+011.apk",
+  "version_name": "4.8.6+2026-12-16.19-53.g425156ec+000",
+  "version_code": "770012",
+  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.6+2026-12-16.19-53.g425156ec+000/shiroikuma-mise_4.8.6+2026-12-16.19-53.g425156ec+000.apk",
   "icon_url": "",
-  "sha1": "94f3d0104f73ea6532ff008f43c8bd13ef729f7e",
-  "sha256": "06589bcfe4efea8a1ee734078bf359a41def644de7a888112a012559e690ec27",
-  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+011\n• One filter look on Installed apps, the blacklist manager, Downloads and Search: a search field with the count, a share bar of the states, the filters folding out in place, chips you can drag and pin\n• Installed apps and Downloads can be searched; the blacklist can show only the blacklisted apps\n• Search history, with a ✕ per search and “Clear search history”\n• The split bar of 白い熊 GNU Jami between the search results and the app",
-  "size": "10020222",
-  "last_commit": "dfb71d9644a666284b248db49123c36fd22c1579",
+  "sha1": "4d6879d684354e09f5202382bf73c9df055509aa",
+  "sha256": "515b58913d47382c66e2326dbd24cacdba346410821973836b01fc4099be239c",
+  "changelog": "白い熊 店 4.8.6+2026-12-16.19-53.g425156ec+000\n• Built on Aurora Store 4.8.6: app details and the library load again after a Play change\n• Silent installs through Dhizuku; updates for games with OBB files fixed, also in the background\n• In-app purchases and release date on the details page again\n• The Play library is upstream’s release again (4.0.1, with the developer-name fix)",
+  "size": "10038611",
+  "last_commit": "5b88b221dbfbaaa34dc4e9a3adabb8fccdcdc9dd",
   "updated_on": "12月 20, 2026",
-  "timestamp": "1797741585"
+  "timestamp": "1797744733"
 }
