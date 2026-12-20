@@ -7,11 +7,8 @@
 package com.aurora.store.compose.ui.blacklist
 
 import android.net.Uri
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,37 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.AppBarWithSearch
-import androidx.compose.material3.ExpandedFullScreenSearchBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -64,23 +42,41 @@ import com.aurora.store.compose.composable.TextDividerComposable
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.blacklist.menu.BlacklistMenu
 import com.aurora.store.compose.ui.blacklist.menu.MenuItem
-import com.aurora.store.compose.ui.commons.SortFilterSheet
+import com.aurora.store.compose.composable.MiseFilterDragLayer
+import com.aurora.store.compose.composable.MiseFilterFoldUnder
+import com.aurora.store.compose.composable.MiseFilterItem
+import com.aurora.store.compose.composable.TopAppBar
+import com.aurora.store.compose.composable.miseFilterColor
+import com.aurora.store.compose.composable.rememberMiseFilterHead
+import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.ui.mise.MiseAppFilterHead
+import com.aurora.store.compose.ui.mise.MiseAppQuery
+import com.aurora.store.compose.ui.mise.cleared
+import com.aurora.store.compose.ui.mise.isSisterApp
+import com.aurora.store.compose.ui.mise.miseAppLook
+import com.aurora.store.mise.ColorSlot
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
 import com.aurora.store.compose.ui.commons.SortFilterState
 import com.aurora.store.data.model.BlacklistAppItem
 import com.aurora.store.viewmodel.blacklist.BlacklistViewModel
 import java.util.Calendar
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
-fun BlacklistScreen(viewModel: BlacklistViewModel = hiltViewModel()) {
+fun BlacklistScreen(
+    onNavigateTo: (Destination) -> Unit = {},
+    viewModel: BlacklistViewModel = hiltViewModel()
+) {
     val context = LocalContext.current
     val packages by viewModel.filteredPackages.collectAsStateWithLifecycle()
+    val allPackages by viewModel.allPackages.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val installers by viewModel.installers.collectAsStateWithLifecycle()
 
     ScreenContent(
         packages = packages,
+        allPackages = allPackages,
         sortFilterState = state,
         installers = installers,
         isPackageBlacklisted = { pkgName -> pkgName in viewModel.blacklist },
@@ -97,13 +93,15 @@ fun BlacklistScreen(viewModel: BlacklistViewModel = hiltViewModel()) {
         onWhitelist = { packageName -> viewModel.whitelist(packageName) },
         onWhitelistAll = { viewModel.whitelistAll() },
         onSearch = { query -> viewModel.search(query) },
-        onSortFilterStateChange = viewModel::updateState
+        onSortFilterStateChange = viewModel::updateState,
+        onNavigateTo = onNavigateTo
     )
 }
 
 @Composable
 private fun ScreenContent(
     packages: List<BlacklistAppItem>? = null,
+    allPackages: List<BlacklistAppItem>? = null,
     sortFilterState: SortFilterState = SortFilterState(),
     installers: Map<String, String> = emptyMap(),
     isPackageBlacklisted: (packageName: String) -> Boolean = { false },
@@ -114,14 +112,10 @@ private fun ScreenContent(
     onWhitelist: (packageName: String) -> Unit = {},
     onWhitelistAll: () -> Unit = {},
     onSearch: (query: String) -> Unit = {},
-    onSortFilterStateChange: (SortFilterState) -> Unit = {}
+    onSortFilterStateChange: (SortFilterState) -> Unit = {},
+    onNavigateTo: (Destination) -> Unit = {}
 ) {
-    val activity = LocalActivity.current as? ComponentActivity
     val context = LocalContext.current
-    val textFieldState = rememberTextFieldState()
-    val searchBarState = rememberSearchBarState()
-    val coroutineScope = rememberCoroutineScope()
-    var sheetVisible by remember { mutableStateOf(false) }
 
     val docImportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -145,11 +139,6 @@ private fun ScreenContent(
         }
     )
 
-    LaunchedEffect(key1 = textFieldState) {
-        snapshotFlow { textFieldState.text.toString() }
-            .collectLatest { query -> onSearch(query) }
-    }
-
     @Composable
     fun SetupMenu() {
         BlacklistMenu { menuItem ->
@@ -171,187 +160,137 @@ private fun ScreenContent(
         }
     }
 
-    fun onRequestSearch(query: String) {
-        val trimmed = query.trim()
-        if (textFieldState.text.toString() != trimmed) {
-            textFieldState.setTextAndPlaceCursorAtEnd(trimmed)
-        }
-        onSearch(trimmed)
-        coroutineScope.launch { searchBarState.animateToCollapsed() }
+    // Fork: the filter look (black-yellow skill, “Filters”) instead of upstream's search bar and
+    // sort sheet. The text and 族 last while the screen is open; “Blacklisted” is a switch of the
+    // screen's own, in “Show only”.
+    var query by remember { mutableStateOf(MiseAppQuery()) }
+    var blacklistedOnly by remember { mutableStateOf(false) }
+    LaunchedEffect(query.text) { onSearch(query.text.trim()) }
+
+    val isChecked: (BlacklistAppItem) -> Boolean = { isPackageBlacklisted(it.packageName) || it.isFiltered }
+    val all = allPackages.orEmpty()
+    val blacklistedItem = MiseFilterItem(
+        "blacklisted",
+        stringResource(R.string.mise_flt_blacklisted),
+        miseFilterColor(ColorSlot.FILTER_BLACKLISTED),
+        R.drawable.ic_blacklist,
+        count = all.count(isChecked),
+        on = blacklistedOnly,
+        note = stringResource(R.string.mise_flt_blacklisted_note)
+    ) { blacklistedOnly = !blacklistedOnly }
+    val head = rememberMiseFilterHead("blacklist", defaultPins = listOf("user", "system", "blacklisted"))
+    val look = miseAppLook(all, sortFilterState, installers, onSortFilterStateChange, listOf(blacklistedItem))
+    val clearAll = {
+        onSortFilterStateChange(sortFilterState.cleared())
+        query = MiseAppQuery()
+        blacklistedOnly = false
     }
-
-    @Composable
-    fun SearchBar() {
-        val inputField = @Composable {
-            SearchBarDefaults.InputField(
-                // Only allow focus while expanded. Otherwise the collapsed field
-                // grabs focus whenever it is restored (returning from details,
-                // dismissing the search on Android 8, ...) and the search bar
-                // reopens on its own. Tapping still expands via click detection.
-                modifier = Modifier.focusProperties {
-                    canFocus = searchBarState.targetValue == SearchBarValue.Expanded
-                },
-                searchBarState = searchBarState,
-                textFieldState = textFieldState,
-                onSearch = { query -> onRequestSearch(query) },
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.search_hint),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_round_search),
-                        contentDescription = stringResource(R.string.action_search)
-                    )
-                },
-                trailingIcon = {
-                    if (textFieldState.text.isNotBlank()) {
-                        IconButton(onClick = { textFieldState.clearText() }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_cancel),
-                                contentDescription = stringResource(R.string.action_clear)
-                            )
-                        }
-                    }
-                }
-            )
-        }
-
-        AppBarWithSearch(
-            state = searchBarState,
-            inputField = inputField,
-            navigationIcon = {
-                IconButton(onClick = { activity?.onBackPressedDispatcher?.onBackPressed() }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.action_back)
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = { sheetVisible = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_tune),
-                        contentDescription = stringResource(R.string.installed_sort_filter)
-                    )
-                }
-                SetupMenu()
-            },
-            colors = SearchBarDefaults.appBarWithSearchColors(
-                appBarContainerColor = Color.Transparent
-            )
-        )
-        ExpandedFullScreenSearchBar(state = searchBarState, inputField = inputField) {
-            if (textFieldState.text.length >= 3) {
-                packages?.take(10)?.forEach { pkg ->
-                    Text(
-                        text = pkg.displayName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onRequestSearch(pkg.displayName) }
-                            .padding(
-                                horizontal = dimensionResource(R.dimen.spacing_medium),
-                                vertical = dimensionResource(R.dimen.spacing_small)
-                            )
-                    )
-                }
-            }
-        }
+    val shown = packages?.filter { pkg ->
+        (!query.sister || isSisterApp(pkg.packageName)) && (!blacklistedOnly || isChecked(pkg))
     }
 
     Scaffold(
-        topBar = { SearchBar() }
+        topBar = { TopAppBar(title = stringResource(R.string.title_blacklist_manager)) }
     ) { paddingValues ->
         val listState = rememberLazyListState()
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (packages == null) {
-                ContainedLoadingIndicator()
-            } else {
-                val (selectedPackages, otherPackages) = packages.partition { pkg ->
-                    isPackageBlacklisted(pkg.packageName) || pkg.isFiltered
-                }
+            MiseAppFilterHead(
+                head = head,
+                look = look,
+                query = query,
+                onQueryChange = { query = it },
+                found = shown?.size,
+                total = allPackages?.size,
+                onClearAll = clearAll,
+                trailing = { SetupMenu() }
+            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (shown == null) {
+                    ContainedLoadingIndicator()
+                } else {
+                    val (selectedPackages, otherPackages) = shown.partition(isChecked)
 
-                @Composable
-                fun BlacklistRow(pkg: BlacklistAppItem) {
-                    val isBlacklisted = isPackageBlacklisted(pkg.packageName)
-                    BlackListItem(
-                        icon = pkg.icon,
-                        displayName = pkg.displayName,
-                        packageName = pkg.packageName,
-                        versionName = pkg.versionName,
-                        versionCode = pkg.versionCode,
-                        isChecked = isBlacklisted || pkg.isFiltered,
-                        isEnabled = !pkg.isFiltered,
-                        onClick = {
-                            if (isBlacklisted) {
-                                onWhitelist(pkg.packageName)
-                            } else {
-                                onBlacklist(pkg.packageName)
+                    @Composable
+                    fun BlacklistRow(pkg: BlacklistAppItem) {
+                        val isBlacklisted = isPackageBlacklisted(pkg.packageName)
+                        BlackListItem(
+                            icon = pkg.icon,
+                            displayName = pkg.displayName,
+                            packageName = pkg.packageName,
+                            versionName = pkg.versionName,
+                            versionCode = pkg.versionCode,
+                            isChecked = isBlacklisted || pkg.isFiltered,
+                            isEnabled = !pkg.isFiltered,
+                            onClick = {
+                                if (isBlacklisted) {
+                                    onWhitelist(pkg.packageName)
+                                } else {
+                                    onBlacklist(pkg.packageName)
+                                }
+                            }
+                        )
+                    }
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        state = listState
+                    ) {
+                        // The open fold-under scrolls away with the list.
+                        if (head.open) {
+                            item(key = "mise_fold_under") {
+                                MiseFilterFoldUnder(
+                                    head,
+                                    look.groups,
+                                    onClear = clearAll,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                )
                             }
                         }
+
+                        if (selectedPackages.isNotEmpty()) {
+                            stickyHeader(key = "header_selected") {
+                                Surface(modifier = Modifier.fillMaxWidth()) {
+                                    TextDividerComposable(
+                                        title = stringResource(
+                                            R.string.header_blacklist_selected
+                                        )
+                                    )
+                                }
+                            }
+                            items(items = selectedPackages, key = { p ->
+                                p.packageName.hashCode()
+                            }) { pkg -> BlacklistRow(pkg) }
+                        }
+
+                        if (otherPackages.isNotEmpty()) {
+                            stickyHeader(key = "header_others") {
+                                Surface(modifier = Modifier.fillMaxWidth()) {
+                                    TextDividerComposable(
+                                        title = stringResource(
+                                            R.string.header_blacklist_others
+                                        )
+                                    )
+                                }
+                            }
+                            items(items = otherPackages, key = { p ->
+                                p.packageName.hashCode()
+                            }) { pkg -> BlacklistRow(pkg) }
+                        }
+                    }
+                    ScrollHint(
+                        listState = listState,
+                        modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = listState
-                ) {
-                    if (selectedPackages.isNotEmpty()) {
-                        stickyHeader(key = "header_selected") {
-                            Surface(modifier = Modifier.fillMaxWidth()) {
-                                TextDividerComposable(
-                                    title = stringResource(
-                                        R.string.header_blacklist_selected
-                                    )
-                                )
-                            }
-                        }
-                        items(items = selectedPackages, key = { p ->
-                            p.packageName.hashCode()
-                        }) { pkg -> BlacklistRow(pkg) }
-                    }
-
-                    if (otherPackages.isNotEmpty()) {
-                        stickyHeader(key = "header_others") {
-                            Surface(modifier = Modifier.fillMaxWidth()) {
-                                TextDividerComposable(
-                                    title = stringResource(
-                                        R.string.header_blacklist_others
-                                    )
-                                )
-                            }
-                        }
-                        items(items = otherPackages, key = { p ->
-                            p.packageName.hashCode()
-                        }) { pkg -> BlacklistRow(pkg) }
-                    }
-                }
-                ScrollHint(
-                    listState = listState,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
             }
         }
     }
 
-    if (sheetVisible) {
-        SortFilterSheet(
-            state = sortFilterState,
-            installers = installers,
-            onStateChange = onSortFilterStateChange,
-            onDismiss = { sheetVisible = false }
-        )
-    }
+    MiseFilterDragLayer(head, onOpenUiPage = { onNavigateTo(Destination.MiseUi) })
 }
 
 @PreviewWrapper(ThemePreviewProvider::class)

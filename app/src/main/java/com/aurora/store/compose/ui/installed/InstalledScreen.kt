@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -53,7 +52,14 @@ import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.commons.InstalledAppMeta
-import com.aurora.store.compose.ui.commons.SortFilterSheet
+import com.aurora.store.compose.composable.MiseFilterDragLayer
+import com.aurora.store.compose.composable.MiseFilterFoldUnder
+import com.aurora.store.compose.composable.rememberMiseFilterHead
+import com.aurora.store.compose.ui.mise.MiseAppFilterHead
+import com.aurora.store.compose.ui.mise.MiseAppQuery
+import com.aurora.store.compose.ui.mise.cleared
+import com.aurora.store.compose.ui.mise.miseAppLook
+import androidx.compose.ui.unit.dp
 import com.aurora.store.compose.ui.commons.SortFilterState
 import com.aurora.store.data.installer.AppInstaller
 import com.aurora.store.viewmodel.all.InstalledViewModel
@@ -69,12 +75,17 @@ fun InstalledScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val installers by viewModel.installers.collectAsStateWithLifecycle()
     val metadata by viewModel.metadata.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val found by viewModel.found.collectAsStateWithLifecycle()
 
     ScreenContent(
         apps = apps,
         state = state,
         installers = installers,
         metadata = metadata,
+        query = query,
+        found = found,
+        onQueryChange = viewModel::updateQuery,
         onStateChange = viewModel::updateState,
         onFavourite = viewModel::favourite,
         onUnfavourite = viewModel::unfavourite,
@@ -88,6 +99,9 @@ private fun ScreenContent(
     state: SortFilterState = SortFilterState(),
     installers: Map<String, String> = emptyMap(),
     metadata: Map<String, InstalledAppMeta> = emptyMap(),
+    query: MiseAppQuery = MiseAppQuery(),
+    found: Int? = null,
+    onQueryChange: (MiseAppQuery) -> Unit = {},
     onStateChange: (SortFilterState) -> Unit = {},
     onFavourite: (List<App>) -> Unit = {},
     onUnfavourite: (Collection<String>) -> Unit = {},
@@ -111,22 +125,19 @@ private fun ScreenContent(
      * Save the initial loading state to make sure we don't replay the loading animation again.
      */
     var initialLoad by rememberSaveable { mutableStateOf(true) }
-    var sheetVisible by remember { mutableStateOf(false) }
+
+    // Fork: the filter look (black-yellow skill, “Filters”) instead of upstream's sort sheet.
+    val head = rememberMiseFilterHead("installed", defaultPins = listOf("user", "system"))
+    val look = miseAppLook(metadata.values, state, installers, onStateChange)
+    val clearAll = {
+        onStateChange(state.cleared())
+        onQueryChange(MiseAppQuery())
+    }
 
     Scaffold(
         topBar = {
             if (selected.isEmpty()) {
-                TopAppBar(
-                    title = stringResource(R.string.title_apps_games),
-                    actions = {
-                        IconButton(onClick = { sheetVisible = true }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_tune),
-                                contentDescription = stringResource(R.string.installed_sort_filter)
-                            )
-                        }
-                    }
-                )
+                TopAppBar(title = stringResource(R.string.title_apps_games))
             } else {
                 TopAppBar(
                     title = pluralStringResource(
@@ -182,6 +193,15 @@ private fun ScreenContent(
                 .padding(paddingValues)
                 .fillMaxSize()
         ) {
+            MiseAppFilterHead(
+                head = head,
+                look = look,
+                query = query,
+                onQueryChange = onQueryChange,
+                found = found,
+                total = metadata.size.takeIf { it > 0 },
+                onClearAll = clearAll
+            )
             when {
                 apps.loadState.refresh is LoadState.Loading && initialLoad -> {
                     ContainedLoadingIndicator()
@@ -191,6 +211,14 @@ private fun ScreenContent(
                     initialLoad = false
 
                     if (apps.itemCount == 0) {
+                        if (head.open) {
+                            MiseFilterFoldUnder(
+                                head,
+                                look.groups,
+                                onClear = clearAll,
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                        }
                         Placeholder(
                             modifier = Modifier.padding(paddingValues),
                             painter = painterResource(R.drawable.ic_apps_outage),
@@ -200,6 +228,17 @@ private fun ScreenContent(
                         val listState = rememberLazyListState()
                         Box(modifier = Modifier.fillMaxSize()) {
                             LazyColumn(state = listState) {
+                                // The open fold-under scrolls away with the list.
+                                if (head.open) {
+                                    item(key = "mise_fold_under") {
+                                        MiseFilterFoldUnder(
+                                            head,
+                                            look.groups,
+                                            onClear = clearAll,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
                                 items(
                                     count = apps.itemCount,
                                     key = apps.itemKey { it.packageName }
@@ -238,14 +277,7 @@ private fun ScreenContent(
         }
     }
 
-    if (sheetVisible) {
-        SortFilterSheet(
-            state = state,
-            installers = installers,
-            onStateChange = onStateChange,
-            onDismiss = { sheetVisible = false }
-        )
-    }
+    MiseFilterDragLayer(head, onOpenUiPage = { onNavigateTo(Destination.MiseUi) })
 }
 
 @PreviewWrapper(ThemePreviewProvider::class)

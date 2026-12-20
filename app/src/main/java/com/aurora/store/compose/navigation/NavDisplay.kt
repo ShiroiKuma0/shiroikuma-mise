@@ -349,7 +349,7 @@ fun NavDisplay(startDestination: NavKey) {
             }
 
             entry<Screen.Onboarding> { OnboardingScreen() }
-            entry<Screen.Blacklist> { BlacklistScreen() }
+            entry<Screen.Blacklist> { BlacklistScreen(onNavigateTo = ::navigate) }
             entry<Screen.Downloads> { DownloadsScreen(onNavigateTo = ::navigate) }
             entry<Screen.Notifications> { NotificationsScreen(onNavigateTo = ::navigate) }
             entry<Screen.Accounts> { AccountsScreen(onNavigateTo = ::navigate) }

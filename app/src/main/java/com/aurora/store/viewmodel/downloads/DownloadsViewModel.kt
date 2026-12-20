@@ -11,25 +11,26 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import com.aurora.extensions.TAG
-import com.aurora.store.compose.ui.commons.SortOrder
+import com.aurora.store.compose.ui.mise.MiseDownloadQuery
+import com.aurora.store.compose.ui.mise.applyMiseDownloads
 import com.aurora.store.compose.ui.downloads.DownloadSort
 import com.aurora.store.compose.ui.downloads.loadDownloadSort
 import com.aurora.store.compose.ui.downloads.save
 import com.aurora.store.data.helper.DownloadHelper
 import com.aurora.store.data.installer.AppInstaller
-import com.aurora.store.data.paging.GenericPagingSource.Companion.pager
 import com.aurora.store.data.room.download.Download
 import com.aurora.store.data.work.ExportWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -46,6 +47,19 @@ class DownloadsViewModel @Inject constructor(
 
     private val _sort = MutableStateFlow(loadDownloadSort(context))
     val sort = _sort.asStateFlow()
+
+    // Fork: the filter head — every download (for the counts), what narrows them, how many pass.
+    val all = downloadHelper.downloadsList.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _query = MutableStateFlow(MiseDownloadQuery())
+    val query = _query.asStateFlow()
+
+    private val _found = MutableStateFlow<Int?>(null)
+    val found = _found.asStateFlow()
+
+    fun updateQuery(query: MiseDownloadQuery) {
+        _query.value = query
+    }
 
     init {
         getPagedDownloads()
@@ -99,15 +113,16 @@ class DownloadsViewModel @Inject constructor(
         ExportWorker.exportDownloadedApp(context, download, uri)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+    /**
+     * Fork: the downloads are few, so they are narrowed and ordered in memory — the filter head
+     * needs every state's count anyway — and handed to the list as one page.
+     */
     private fun getPagedDownloads() {
-        _sort
-            .flatMapLatest { sort ->
-                pager {
-                    downloadHelper.pagedDownloads(sort.sortBy, sort.sortOrder == SortOrder.ASC)
-                }.flow
-            }
-            .cachedIn(viewModelScope)
+        combine(downloadHelper.downloadsList, _sort, _query) { list, sort, query ->
+            list.applyMiseDownloads(query, sort)
+        }
+            .onEach { _found.value = it.size }
+            .map { PagingData.from(it) }
             .onEach { _downloads.value = it }
             .launchIn(viewModelScope)
     }

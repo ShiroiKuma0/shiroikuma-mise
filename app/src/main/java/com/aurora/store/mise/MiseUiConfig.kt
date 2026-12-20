@@ -73,6 +73,20 @@ class MiseUiConfig(context: Context) {
     fun color(key: String, def: Int): Int = int(key, def)
     fun putColor(key: String, v: Int) = putInt(key, v)
 
+    /** A measure stored by its own key — the filter look's frames, bar and badge. */
+    fun measure(key: String, def: Int): Int = int(key, def)
+    fun putMeasure(key: String, v: Int) = putInt(key, v)
+
+    /** The filter heads' order and pins (JSON, per screen) — see `MiseFilters.kt`. */
+    var filterLayout: String
+        get() = str(KEY_FILTER_LAYOUT); set(v) = putStr(KEY_FILTER_LAYOUT, v)
+
+    fun clearFilterLayout() = prefs.edit { remove(KEY_FILTER_LAYOUT) }
+
+    /** A filter head's flag per screen: the fold-under open, or at its full size. */
+    fun filterFlag(name: String, screen: String): Boolean = bool("flt_${name}_$screen", false)
+    fun putFilterFlag(name: String, screen: String, on: Boolean) = putBool("flt_${name}_$screen", on)
+
     // ------------------------------------------------------------- typography
 
     /** "" = system default; `@sans` / `@serif` / `@monospace` = built-in; else an imported file. */
@@ -271,6 +285,7 @@ class MiseUiConfig(context: Context) {
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SECTION_ORDER = "section_order"
         private const val KEY_SECTIONS_OPEN = "sections_open"
+        private const val KEY_FILTER_LAYOUT = "filter_layout"
     }
 }
 

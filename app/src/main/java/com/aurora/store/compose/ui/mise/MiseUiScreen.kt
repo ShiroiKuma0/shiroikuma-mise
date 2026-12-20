@@ -81,6 +81,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aurora.store.R
 import com.aurora.store.compose.composable.TopAppBar
 import com.aurora.store.mise.ColorSlot
+import com.aurora.store.mise.FilterMeasure
 import com.aurora.store.mise.LocalMiseUi
 import com.aurora.store.mise.MiseFonts
 import com.aurora.store.mise.MiseLanguage
@@ -155,6 +156,9 @@ fun MiseUiScreen() {
         },
         PageSection("density", R.string.mise_ui_section_density, R.drawable.ic_tune, ColorSlot.SECTION_FRAME) {
             DensitySection(ui)
+        },
+        PageSection("filters", R.string.mise_ui_section_filters, R.drawable.ic_mise_filter, ColorSlot.SECTION_CONTROLS) {
+            FiltersSection(ui)
         },
         PageSection("updates", R.string.mise_ui_section_updates, R.drawable.ic_updates, ColorSlot.SECTION_BASE) {
             FrozenUpdatesRow(ui)
@@ -584,6 +588,54 @@ private fun DensitySection(ui: MiseUiState) {
     ) { ui.updateIndentStep(it) }
 }
 
+/** The filter look (black-yellow skill, “Filters”): its colours by meaning, then its measures. */
+@Composable
+private fun FiltersSection(ui: MiseUiState) {
+    SubHeader(ui, stringResource(R.string.mise_ui_sub_filter_base))
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_on), ColorSlot.FILTER_ON, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_off), ColorSlot.FILTER_OFF, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_count), ColorSlot.FILTER_COUNT, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_badge), ColorSlot.FILTER_BADGE, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_help), ColorSlot.FILTER_HELP, level2 = true)
+    SubHeader(ui, stringResource(R.string.mise_ui_sub_filter_states))
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_user), ColorSlot.FILTER_USER, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_system), ColorSlot.FILTER_SYSTEM, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_blacklisted), ColorSlot.FILTER_BLACKLISTED, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_source), ColorSlot.FILTER_SOURCE, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_installed), ColorSlot.FILTER_INSTALLED, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_downloaded), ColorSlot.FILTER_DOWNLOADED, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_running), ColorSlot.FILTER_RUNNING, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_failed), ColorSlot.FILTER_FAILED, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_rating), ColorSlot.FILTER_RATING, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_popularity), ColorSlot.FILTER_POPULARITY, level2 = true)
+    ColorRow(ui, stringResource(R.string.mise_ui_colour_filter_show_only), ColorSlot.FILTER_SHOW_ONLY, level2 = true)
+    SubHeader(ui, stringResource(R.string.mise_ui_sub_filter_measures))
+    val dp = stringResource(R.string.mise_unit_dp)
+    val percent = stringResource(R.string.mise_unit_percent)
+    listOf(
+        Triple(FilterMeasure.FRAME_OFF, R.string.mise_ui_filter_frame_off, ""),
+        Triple(FilterMeasure.FRAME_ON, R.string.mise_ui_filter_frame_on, ""),
+        Triple(FilterMeasure.GLOW, R.string.mise_ui_filter_glow, percent),
+        Triple(FilterMeasure.BAR, R.string.mise_ui_filter_bar, dp),
+        Triple(FilterMeasure.BAR_CHOSEN, R.string.mise_ui_filter_bar_chosen, dp),
+        Triple(FilterMeasure.DIM, R.string.mise_ui_filter_dim, percent),
+        Triple(FilterMeasure.BADGE, R.string.mise_ui_filter_badge, dp),
+        Triple(FilterMeasure.CHIP, R.string.mise_ui_filter_chip, dp),
+        Triple(FilterMeasure.PANEL_RADIUS, R.string.mise_ui_filter_panel_radius, dp)
+    ).forEach { (measure, title, unit) ->
+        SliderRow(
+            ui,
+            stringResource(title),
+            ui.measureOf(measure),
+            measure.min..measure.max,
+            unit,
+            step = if (measure == FilterMeasure.FRAME_OFF || measure == FilterMeasure.FRAME_ON) 25 else 1,
+            level2 = true,
+            slot = ColorSlot.SECTION_CONTROLS
+        ) { ui.updateMeasure(measure, it) }
+    }
+}
+
 @Composable
 private fun ResetSection(ui: MiseUiState) {
     NavigationRow(
@@ -601,6 +653,14 @@ private fun ResetSection(ui: MiseUiState) {
         icon = R.drawable.ic_list_check,
         slot = ColorSlot.WARN,
         onClick = { ui.updateSectionOrder(emptyList()) }
+    )
+    NavigationRow(
+        ui = ui,
+        title = stringResource(R.string.mise_ui_reset_filter_order),
+        summary = stringResource(R.string.mise_ui_reset_filter_order_summary),
+        icon = R.drawable.ic_mise_filter,
+        slot = ColorSlot.WARN,
+        onClick = { ui.resetFilterLayout() }
     )
 }
 

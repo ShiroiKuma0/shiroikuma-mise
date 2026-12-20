@@ -59,6 +59,9 @@ class BlacklistViewModel @Inject constructor(
         Preferences.getBoolean(context, Preferences.PREFERENCE_UPDATES_EXTENDED)
 
     private val packages = MutableStateFlow<List<BlacklistAppItem>?>(null)
+
+    /** Fork: every app the list can show, for the filter head's counts. */
+    val allPackages = packages.asStateFlow()
     private val searchQuery = MutableStateFlow("")
 
     private val _state = MutableStateFlow(loadSortFilterState(context, PREF_KEYS))
