@@ -8,36 +8,43 @@ package com.aurora.store.compose.ui.search
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.unit.dp
+import com.aurora.store.compose.composable.MiseSplit
+import com.aurora.store.compose.composable.rememberMiseSplitState
 import com.aurora.store.compose.ui.mise.MiseRegionDialog
 import com.aurora.store.compose.ui.mise.MiseRegionPill
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import com.aurora.store.compose.composable.AuroraListItem
+import com.aurora.store.compose.composable.OutlinedButton
+import com.aurora.store.compose.composable.TextButton
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.AppBarWithSearch
-import com.aurora.store.compose.composable.DropdownMenu
-import com.aurora.store.compose.composable.DropdownMenuItem
 import androidx.compose.material3.ExpandedDockedSearchBar
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
@@ -57,7 +64,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -83,6 +89,11 @@ import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
 import com.aurora.store.compose.ui.details.AppDetailsScreen
 import com.aurora.store.data.model.SearchFilter
+import com.aurora.store.compose.composable.MiseFilterDragLayer
+import com.aurora.store.compose.composable.MiseFilterFoldUnder
+import com.aurora.store.compose.composable.MiseFilterRow
+import com.aurora.store.compose.composable.rememberMiseFilterHead
+import com.aurora.store.compose.ui.mise.miseSearchLook
 import com.aurora.store.viewmodel.search.SearchViewModel
 import kotlin.random.Random
 import kotlin.uuid.Uuid
@@ -98,6 +109,7 @@ fun SearchScreen(
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val results = viewModel.apps.collectAsLazyPagingItems()
     val storeRegion by viewModel.storeRegion.collectAsStateWithLifecycle()
+    val history by viewModel.history.collectAsStateWithLifecycle()
 
     val onSearchCallback = remember<(String) -> Unit> { { query -> viewModel.search(query) } }
     val onFetchSuggestionsCallback =
@@ -108,6 +120,9 @@ fun SearchScreen(
         results = results,
         storeRegion = storeRegion,
         onStoreRegion = viewModel::setStoreRegion,
+        history = history,
+        onRemoveFromHistory = viewModel::removeFromHistory,
+        onClearHistory = viewModel::clearHistory,
         onSearch = onSearchCallback,
         onFetchSuggestions = onFetchSuggestionsCallback,
         onFilter = { filter -> viewModel.filterResults(filter) },
@@ -122,6 +137,9 @@ private fun ScreenContent(
     results: LazyPagingItems<App> = emptyPagingItems(),
     storeRegion: SearchViewModel.StoreRegion = SearchViewModel.StoreRegion("", "", ""),
     onStoreRegion: (region: String) -> Unit = {},
+    history: List<String> = emptyList(),
+    onRemoveFromHistory: (query: String) -> Unit = {},
+    onClearHistory: () -> Unit = {},
     onFetchSuggestions: (String) -> Unit = {},
     onSearch: (String) -> Unit = {},
     onFilter: (filter: SearchFilter) -> Unit = {},
@@ -133,7 +151,21 @@ private fun ScreenContent(
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     var isSearching by rememberSaveable { mutableStateOf(false) }
 
-    val scaffoldNavigator = rememberListDetailPaneScaffoldNavigator<String>()
+    // Fork: the filter look (black-yellow skill, “Filters”) in place of upstream's chip row.
+    var activeFilter by rememberSaveable { mutableStateOf(SearchFilter()) }
+    val setFilter: (SearchFilter) -> Unit = {
+        activeFilter = it
+        onFilter(it)
+    }
+    val filterHead = rememberMiseFilterHead("search", defaultPins = listOf("free", "no_ads"))
+    val filterLook = miseSearchLook(activeFilter, setFilter, isAnonymous)
+
+    // Fork: the panes meet at the split bar (MiseSplit) instead of a 24 dp gap.
+    val scaffoldNavigator = rememberListDetailPaneScaffoldNavigator<String>(
+        scaffoldDirective = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+            .copy(horizontalPartitionSpacerSize = 0.dp)
+    )
+    val splitState = rememberMiseSplitState("search")
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(key1 = textFieldState) {
@@ -173,6 +205,18 @@ private fun ScreenContent(
                 }
             },
             onDismiss = { showRegionPicker = false }
+        )
+    }
+
+    var showClearHistory by rememberSaveable { mutableStateOf(false) }
+    if (showClearHistory) {
+        MiseClearHistoryDialog(
+            count = history.size,
+            onConfirm = {
+                showClearHistory = false
+                onClearHistory()
+            },
+            onDismiss = { showClearHistory = false }
         )
     }
 
@@ -233,12 +277,45 @@ private fun ScreenContent(
             )
         )
         ExpandedDockedSearchBar(state = searchBarState, inputField = inputField) {
-            suggestions.forEach { suggestion ->
-                SearchSuggestionListItem(
-                    searchSuggestion = suggestion,
-                    onClick = { query -> onRequestSearch(query) },
-                    onAction = { query -> textFieldState.setTextAndPlaceCursorAtEnd(query.trim()) }
-                )
+            // Fork: the search history — all of it while the field is empty, the matching
+            // searches above Play's suggestions while typing.
+            val typed = textFieldState.text.toString().trim()
+            val shownHistory = if (typed.isEmpty()) {
+                history
+            } else {
+                history.filter { it.contains(typed, ignoreCase = true) && it != typed }.take(3)
+            }
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                shownHistory.forEach { query ->
+                    MiseSearchHistoryItem(
+                        query = query,
+                        onClick = { onRequestSearch(query) },
+                        onRemove = { onRemoveFromHistory(query) }
+                    )
+                }
+                suggestions.forEach { suggestion ->
+                    SearchSuggestionListItem(
+                        searchSuggestion = suggestion,
+                        onClick = { query -> onRequestSearch(query) },
+                        onAction = { query -> textFieldState.setTextAndPlaceCursorAtEnd(query.trim()) }
+                    )
+                }
+                if (typed.isEmpty() && history.isNotEmpty()) {
+                    OutlinedButton(
+                        onClick = { showClearHistory = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                        Text(text = stringResource(R.string.mise_search_history_clear))
+                    }
+                }
             }
         }
     }
@@ -254,11 +331,23 @@ private fun ScreenContent(
                     .fillMaxSize()
                     .padding(vertical = dimensionResource(R.dimen.spacing_medium))
             ) {
-                FilterHeader(
-                    isEnabled = isSearching && results.loadState.refresh is LoadState.NotLoading,
-                    isAnonymous = isAnonymous,
-                    onFilter = onFilter
+                MiseFilterRow(
+                    filterHead,
+                    filterLook.tokens,
+                    filterLook.groups,
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 )
+                val foldUnder = @Composable {
+                    MiseFilterFoldUnder(
+                        filterHead,
+                        filterLook.groups,
+                        onClear = { setFilter(SearchFilter()) },
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+                }
+                val listShown = results.loadState.refresh is LoadState.NotLoading &&
+                    !(isSearching && results.itemCount == 0)
+                if (filterHead.open && !listShown) foldUnder()
 
                 when (results.loadState.refresh) {
                     is LoadState.Loading -> ContainedLoadingIndicator()
@@ -287,6 +376,8 @@ private fun ScreenContent(
                                     state = listState,
                                     modifier = Modifier.fillMaxSize()
                                 ) {
+                                    // The open fold-under scrolls away with the list.
+                                    if (filterHead.open) item(key = "mise_fold_under") { foldUnder() }
                                     items(
                                         count = results.itemCount,
                                         key = { Uuid.random().toString() }
@@ -341,144 +432,26 @@ private fun ScreenContent(
         }
     }
 
-    NavigableListDetailPaneScaffold(
-        navigator = scaffoldNavigator,
-        listPane = { AnimatedPane { ListPane() } },
-        detailPane = { AnimatedPane { DetailPane() } }
-    )
-}
-
-@Composable
-private fun FilterHeader(
-    isAnonymous: Boolean = true,
-    isEnabled: Boolean = true,
-    onFilter: (filter: SearchFilter) -> Unit
-) {
-    var activeFilter by rememberSaveable { mutableStateOf(SearchFilter()) }
-
-    val filters = listOfNotNull(
-        R.string.action_filter_rating,
-        R.string.app_info_downloads,
-        R.string.details_free,
-        R.string.action_filter_no_ads,
-        if (!isAnonymous) R.string.action_filter_no_gms else null
-    )
-
-    @Composable
-    fun NonExpandableFilterChip(@StringRes filter: Int, isSelected: Boolean) {
-        FilterChip(
-            enabled = isEnabled,
-            onClick = {
-                activeFilter = when (filter) {
-                    R.string.details_free -> activeFilter.copy(isFree = !activeFilter.isFree)
-                    R.string.action_filter_no_ads -> activeFilter.copy(noAds = !activeFilter.noAds)
-                    else -> activeFilter.copy(noGMS = !activeFilter.noGMS)
-                }
-                onFilter(activeFilter)
-            },
-            label = { Text(text = stringResource(filter)) },
-            selected = isSelected,
-            leadingIcon = {
-                if (isSelected) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = stringResource(filter)
-                    )
-                }
-            }
+    // Fork: the split bar of 白い熊 GNU Jami — drag it anywhere, tap its handle to fold the list
+    // away and back.
+    val scaffoldValue = scaffoldNavigator.scaffoldValue
+    MiseSplit(
+        state = splitState,
+        twoPanes = scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded &&
+            scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded,
+        // The search field lives in the list pane: while it is open, or while there is no app
+        // to look at, the list stays out whatever the fold says.
+        forceOpen = searchBarState.targetValue == SearchBarValue.Expanded ||
+            scaffoldNavigator.currentDestination?.contentKey == null
+    ) {
+        NavigableListDetailPaneScaffold(
+            navigator = scaffoldNavigator,
+            listPane = { AnimatedPane { ListPane() } },
+            detailPane = { AnimatedPane { DetailPane() } },
+            paneExpansionState = splitState.expansion
         )
     }
-
-    @Composable
-    fun ExpandableFilterChip(@StringRes filter: Int, isSelected: Boolean) {
-        var isExpanded by rememberSaveable { mutableStateOf(false) }
-
-        Box {
-            FilterChip(
-                enabled = isEnabled,
-                onClick = { isExpanded = !isExpanded },
-                label = { Text(text = stringResource(filter)) },
-                selected = isSelected,
-                leadingIcon = {
-                    if (isSelected) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_check),
-                            contentDescription = stringResource(filter)
-                        )
-                    }
-                },
-                trailingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_drop_down),
-                        contentDescription = stringResource(filter)
-                    )
-                }
-            )
-
-            DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-                val downloadLabels = stringArrayResource(R.array.filterDownloadsLabels)
-                val downloadValues = stringArrayResource(R.array.filterDownloadsValues)
-                val ratingLabels = stringArrayResource(R.array.filterRatingLabels)
-                val ratingValues = stringArrayResource(R.array.filterRatingValues)
-
-                val options = when (filter) {
-                    R.string.action_filter_rating -> ratingLabels.zip(ratingValues).toMap()
-                    R.string.app_info_downloads -> downloadLabels.zip(downloadValues).toMap()
-                    else -> emptyMap()
-                }
-
-                options.forEach { (key, value) ->
-                    DropdownMenuItem(
-                        text = { Text(text = key) },
-                        // A list of pure choices: no row has an icon, none keeps the column.
-                        iconColumn = false,
-                        onClick = {
-                            activeFilter = when (filter) {
-                                R.string.action_filter_rating -> {
-                                    activeFilter.copy(minRating = value.toFloat())
-                                }
-
-                                else -> activeFilter.copy(minInstalls = value.toLong())
-                            }
-                            onFilter(activeFilter)
-                            isExpanded = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = dimensionResource(R.dimen.spacing_medium)),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium))
-    ) {
-        items(items = filters, key = { item -> item }) { filter ->
-            val isSelected = when (filter) {
-                R.string.action_filter_rating -> activeFilter.minRating > 0.0
-                R.string.app_info_downloads -> activeFilter.minInstalls > 0
-                R.string.details_free -> activeFilter.isFree
-                R.string.action_filter_no_ads -> activeFilter.noAds
-                R.string.action_filter_no_gms -> activeFilter.noGMS
-                else -> false
-            }
-
-            when (filter) {
-                R.string.details_free,
-                R.string.action_filter_no_ads,
-                R.string.action_filter_no_gms -> {
-                    NonExpandableFilterChip(filter = filter, isSelected = isSelected)
-                }
-
-                R.string.action_filter_rating,
-                R.string.app_info_downloads -> {
-                    ExpandableFilterChip(filter = filter, isSelected = isSelected)
-                }
-            }
-        }
-    }
+    MiseFilterDragLayer(filterHead, onOpenUiPage = { onNavigateTo(Destination.MiseUi) })
 }
 
 @PreviewWrapper(ThemePreviewProvider::class)
@@ -488,4 +461,49 @@ private fun SearchScreenPreview(@PreviewParameter(AppPreviewProvider::class) app
     val apps = List(10) { app.copy(id = Random.nextInt()) }
     val results = MutableStateFlow(PagingData.from(apps)).collectAsLazyPagingItems()
     ScreenContent(results = results)
+}
+
+/** Fork: one search of the history — tap to run it again, ✕ to forget it. */
+@Composable
+private fun MiseSearchHistoryItem(query: String, onClick: () -> Unit, onRemove: () -> Unit) {
+    AuroraListItem(
+        headline = query,
+        onClick = onClick,
+        leading = {
+            Icon(
+                painter = painterResource(R.drawable.ic_mise_history),
+                contentDescription = null,
+                modifier = Modifier.requiredSize(dimensionResource(R.dimen.icon_size_default))
+            )
+        },
+        trailing = {
+            IconButton(onClick = onRemove) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_cancel),
+                    contentDescription = stringResource(R.string.mise_search_history_remove)
+                )
+            }
+        }
+    )
+}
+
+/** Fork: asks before the whole search history is forgotten. */
+@Composable
+private fun MiseClearHistoryDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.mise_search_history_clear_title)) },
+        text = { Text(text = stringResource(R.string.mise_search_history_clear_text, count)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.action_clear),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.action_cancel)) }
+        }
+    )
 }

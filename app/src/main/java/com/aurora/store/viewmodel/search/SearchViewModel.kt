@@ -8,7 +8,10 @@
 package com.aurora.store.viewmodel.search
 
 import com.aurora.store.data.providers.SpoofProvider
+import android.content.Context
 import android.util.Log
+import com.aurora.store.mise.MiseSearchHistory
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -47,8 +50,21 @@ class SearchViewModel @Inject constructor(
     val authProvider: AuthProvider,
     private val webPlayClient: WebPlayClient,
     private val playClient: PlayClient,
-    private val spoofProvider: SpoofProvider
+    private val spoofProvider: SpoofProvider,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
+
+    /** Fork: the searches run here, newest first. */
+    private val _history = MutableStateFlow(MiseSearchHistory.load(context))
+    val history = _history.asStateFlow()
+
+    fun removeFromHistory(query: String) {
+        _history.value = MiseSearchHistory.remove(context, query)
+    }
+
+    fun clearHistory() {
+        _history.value = MiseSearchHistory.clear(context)
+    }
 
     /** Fork: the store region as the search bar's pill shows and sets it. */
     data class StoreRegion(val effective: String, val chosen: String, val automatic: String)
@@ -91,6 +107,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun search(query: String) {
+        _history.value = MiseSearchHistory.add(context, query)
         var cursor: BundleCursor? = null
 
         fun StreamBundle.flatApps(): List<App> =

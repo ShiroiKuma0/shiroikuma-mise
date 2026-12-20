@@ -8,6 +8,46 @@ release newly contains from upstream under “Upstream Aurora Store”. Upstream
 
 ### 白い熊 店
 
+- **The split bar of 白い熊 GNU Jami between the search results and the app.** On a wide screen
+  the two panes now meet at a thin accent line with a handle halfway down, instead of a dark gap.
+  Held anywhere on the line, the split follows the finger; on the handle a sideways move drags at
+  once, and the phone ticks when the drag starts. Let go near the left edge, or flicked to the
+  left, the results fold away and the handle waits at the edge. A tap on the handle folds the
+  results away, and a tap on it at the edge brings them back to where they were. The position is
+  remembered and travels in the UI page's export. While the search field is open, or no app is
+  shown, the results stay out whatever the fold says — the search field lives in them. The handle
+  sits halfway down the part of the screen the keyboard leaves free.
+- **Search history.** With the search field empty, the searches you ran are listed under it,
+  newest first (at most 50, each once). Typing shows the matching ones above Play's suggestions. A
+  tap runs a search again, its ✕ forgets that one, and “Clear search history” under the list
+  forgets them all, after asking. The history travels in the backup with the settings.
+- **One filter look on every narrowed list** (the black-yellow skill's “Filters”): Installed apps,
+  the blacklist manager, Downloads and Search. The sort and filter sheets are gone; filtering is
+  live, without an Apply.
+  - **A search field always at the top**, with the count “found / total” inside it, a ✕ that
+    clears every filter while one is on, and the screen's ⋮. Installed apps and Downloads had no
+    search before; it matches app names and package names.
+  - **A share bar** under the field, one segment per state as wide as its share: user / system
+    apps, and the downloads as installed, downloaded, running and failed. A tap chooses a state,
+    a tap on the chosen one goes back to all; held, a segment shows its name and count.
+  - **The filter row**: 族 (only 白い熊's own apps) at the left, what is on as tokens with ✕ in
+    the middle — or, with nothing on, the pinned filters as thin chips — and the fold button with
+    the number of things on.
+  - **The fold-under**, opened in place under the row, one line per group: State with counts,
+    Installed from (one chip per source), Show only, Sort by (a tap on the chosen order turns it
+    round). Search has Rating and Downloads as one-choice lines in place of the two drop-downs,
+    and Show only: Free, No ads, No GMS while signed in. “All” makes every line wrap, “Clear”
+    switches everything off. It stays open until folded, also after the app was closed.
+  - **The blacklist manager** has “Blacklisted” as a filter of its own, to see only the apps on
+    the blacklist.
+  - **Chips can be rearranged**: held and carried, a chip moves within its line, a group moves by
+    its heading, and a chip carried up into the row is pinned there; the phone ticks when the drag
+    starts. Held and let go, a chip says what it does. Order and pins are kept per screen and
+    travel in the UI page's export; “Reset filter order” on the UI page restores them.
+  - **The UI page has a section “Filters”** with every colour of the look, by meaning, and its
+    measures: the frames, the glow, the share bar's height and dimming, the badge, the chips and
+    the fold-under's corners.
+
 ### Upstream Aurora Store
 
 ## 4.8.5+2026-11-28.08-05.g5bfabd01+007 — 2026-12-09

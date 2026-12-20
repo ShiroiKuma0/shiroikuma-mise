@@ -23,6 +23,8 @@ import com.aurora.store.compose.ui.commons.applyFilter
 import com.aurora.store.compose.ui.commons.applySort
 import com.aurora.store.compose.ui.commons.loadSortFilterState
 import com.aurora.store.compose.ui.commons.save
+import com.aurora.store.compose.ui.mise.MiseAppQuery
+import com.aurora.store.compose.ui.mise.applyMiseQuery
 import com.aurora.store.data.PageResult
 import com.aurora.store.data.paging.GenericPagingSource
 import com.aurora.store.data.paging.GenericPagingSource.Companion.manualPager
@@ -41,6 +43,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -65,6 +70,13 @@ class InstalledViewModel @Inject constructor(
 
     private val _metadata = MutableStateFlow<Map<String, InstalledAppMeta>>(emptyMap())
     val metadata = _metadata.asStateFlow()
+
+    // Fork: the filter head's search text and 族 (while the app runs), and how many apps pass.
+    private val _query = MutableStateFlow(MiseAppQuery())
+    val query = _query.asStateFlow()
+
+    private val _found = MutableStateFlow<Int?>(null)
+    val found = _found.asStateFlow()
 
     /**
      * Enumerates installed packages and resolves per-package metadata used for sorting
@@ -103,9 +115,12 @@ class InstalledViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _state.collectLatest { state ->
+            // Typing waits a moment, so that each letter does not ask Play for the details again.
+            @OptIn(FlowPreview::class)
+            combine(_state, _query.debounce(250)) { state, query -> state to query }.collectLatest { (state, query) ->
                 val all = enrichedPackages.await()
-                val filteredSorted = all.applyFilter(state).applySort(state)
+                val filteredSorted = all.applyFilter(state).applyMiseQuery(query).applySort(state)
+                _found.value = filteredSorted.size
                 val chunks = filteredSorted.chunked(GenericPagingSource.DEFAULT_PAGE_SIZE)
                 manualPager(pageSize = GenericPagingSource.DEFAULT_PAGE_SIZE) { page ->
                     val chunk = chunks.getOrNull(page - 1)
@@ -136,6 +151,10 @@ class InstalledViewModel @Inject constructor(
         if (newState == _state.value) return
         _state.value = newState
         newState.save(context, PREF_KEYS)
+    }
+
+    fun updateQuery(query: MiseAppQuery) {
+        _query.value = query
     }
 
     private fun resolveInstallerLabel(packageName: String): String = try {
