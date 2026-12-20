@@ -1,13 +1,13 @@
 {
-  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+007",
-  "version_code": "770007",
-  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+007/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+007.apk",
+  "version_name": "4.8.5+2026-11-28.08-05.g5bfabd01+011",
+  "version_code": "770011",
+  "download_url": "https://github.com/ShiroiKuma0/shiroikuma-mise/releases/download/4.8.5+2026-11-28.08-05.g5bfabd01+011/shiroikuma-mise_4.8.5+2026-11-28.08-05.g5bfabd01+011.apk",
   "icon_url": "",
-  "sha1": "503f2bf01cf52456be3ac3141e0ed19292288bec",
-  "sha256": "3aa5a6575e84a8187e5242a5a84aa125a2750726d555166e2ccf40d61937da43",
-  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+007\n• Apps show their real developer again, not “Google Commerce Ltd”, and the tap on the name leads to the developer's apps\n• Categories that showed no apps are filled (Android Auto, Dating, Medical, …)\n• The version code is a plain running number",
-  "size": "9951161",
-  "last_commit": "a34898a6d251364f2af200eef407cfc766a59ddf",
-  "updated_on": "12月 09, 2026",
-  "timestamp": "1796840059"
+  "sha1": "94f3d0104f73ea6532ff008f43c8bd13ef729f7e",
+  "sha256": "06589bcfe4efea8a1ee734078bf359a41def644de7a888112a012559e690ec27",
+  "changelog": "白い熊 店 4.8.5+2026-11-28.08-05.g5bfabd01+011\n• One filter look on Installed apps, the blacklist manager, Downloads and Search: a search field with the count, a share bar of the states, the filters folding out in place, chips you can drag and pin\n• Installed apps and Downloads can be searched; the blacklist can show only the blacklisted apps\n• Search history, with a ✕ per search and “Clear search history”\n• The split bar of 白い熊 GNU Jami between the search results and the app",
+  "size": "10020222",
+  "last_commit": "dfb71d9644a666284b248db49123c36fd22c1579",
+  "updated_on": "12月 20, 2026",
+  "timestamp": "1797741585"
 }
