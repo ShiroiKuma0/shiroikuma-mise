@@ -336,7 +336,7 @@
     <string name="source_code_subtitle">Saznaj što je unutra</string>
     <string name="notification_updates_available_desc_1">Dostupna je nova verzija za <xliff:g id="app_one_name">%1$s</xliff:g></string>
     <string name="failed_to_fetch_report">Dohvaćanje izvještaja o privatnosti nije uspjelo</string>
-    <string name="pref_updates_check_frequency_desc">Koliko često Aurora traži nove verzije aplikacija.</string>
+    <string name="pref_updates_check_frequency_desc">Koliko često 白い熊 店 traži nove verzije aplikacija.</string>
     <string name="shizuku_installer_subtitle">Korištenje API-ja sustava izravno s administratorskim pravima</string>
     <string name="source_code_title">Izvorni kod</string>
     <string name="made_with_love">Izrađeno sa <xliff:g id="heart_emoji">%1$s</xliff:g> u Indiji</string>

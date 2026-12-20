@@ -629,7 +629,7 @@
     <string name="details_top_chart">%1$s në %2$s</string>
     <string name="action_continue">Vazhdo</string>
     <string name="app_links_owned_title">Luaj lidhje të hapura në %1$s</string>
-    <string name="app_links_owned_desc">Android-i s’do ta lejojë Aurora Store-in të marrë lidhje që %1$s ka evrifikuar. Për këtë, sa pari çaktivizoni “Hap lidhje të mbuluara”, mandej akordojani këtë Aurora Store-it.</string>
+    <string name="app_links_owned_desc">Android-i s’do ta lejojë 白い熊 店 të marrë lidhje që %1$s ka evrifikuar. Për këtë, sa pari çaktivizoni “Hap lidhje të mbuluara”, mandej akordojani këtë 白い熊 店.</string>
     <string name="app_links_owned_open">Hap rregullimet</string>
     <string name="review_developer_reply">Përgjigje nga zhvilluesi</string>
     <string name="permission_group_system">Sistem Android</string>

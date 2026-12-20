@@ -309,7 +309,7 @@
     <string name="shizuku_installer_subtitle">ADB/root 権限でシステム API を直接使用</string>
     <string name="dhizuku_installer_subtitle">Dhizuku のデバイス所有者によるサイレントインストール</string>
     <string name="shizuku_installer_desc">Shizuku または Sui が必要で、セットアップと権限付与が必要です</string>
-    <string name="dhizuku_installer_desc">Dhizuku がデバイス所有者として設定され、権限が付与されている必要があります。インストール元は Dhizuku として記録されます</string>
+    <string name="dhizuku_installer_desc">Dhizuku がデバイス所有者として設定され、権限が付与されている必要があります。インストール元は Dhizuku として記録されます。</string>
     <string name="download_clear_finished">完了したら削除</string>
     <string name="action_home_screen">ホーム画面に追加</string>
     <string name="title_more">更に</string>
@@ -589,6 +589,8 @@
     <string name="header_blacklist_others">その他</string>
     <string name="details_more_files">ファイル</string>
     <string name="details_more_certificate_hash">証明書のハッシュ</string>
+    <string name="details_more_in_app_purchases">アプリ内課金</string>
+    <string name="details_more_released_on">リリース日</string>
     <string name="preparing_to_download">ダウンロードの準備中</string>
     <string name="verifying_downloads">ダウンロードを検証中</string>
     <plurals name="insufficient_storage_desc_multiple">
